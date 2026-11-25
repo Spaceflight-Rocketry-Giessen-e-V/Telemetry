@@ -26,19 +26,29 @@ WHAT A RUN DOES, IN ORDER
      patch would pull the resonance down by 5-10 MHz (src/kicad_export.py).
      It is read from the plotted gerbers, not from the board file, because
      the gerbers are what the fab gets;
-  6. zips the set under a dated name, and with --compare reads older
-     archives the same way: layers, drill holes, outline, geometry.
+  6. zips the set under a dated name, and sets it against the tracked plot
+     in fab/gerbers/ and against any --compare archive, read the same way:
+     layers, drill holes, outline, geometry.
+
+HOW IT FITS WITH THE OTHER FAB FILES. fab/export_gerbers.ps1 re-plots the
+tracked set fab/gerbers/ and zips it as fab/patch_antenna_gerbers.zip (the
+set JLCPCB processed in August 2026); fab/hooks/pre-commit refuses a commit
+that changes the board without that re-plot; docs/fab_order.md is the order
+form. fab.py is the check before an order: it plots a fresh set of its own,
+and when the tracked plot no longer matches it on a fab layer, in the
+holes or in the outline, it says so and names export_gerbers.ps1 (the run
+itself still passes, because the new package is right).
 
 WHAT IT NEVER DOES. It writes only into a new folder under fab/GRBR/ (git
 ignores GRBR/), never into one that exists, and it never writes to the
-board file or to the archives already in fab/: it hashes them before and
-after the run and says so.
+board file, to fab/gerbers/ or to the archives already in fab/: it hashes
+them before and after the run and says so.
 
-HOW THIS SET DIFFERS FROM THE HAND-MADE ONES IN fab/, on purpose:
-  - no Courtyard, Fab or Margin gerbers. They are drawings for people, and
-    a fab makes none of them;
-  - the drill comes as two files, PTH and NPTH, where the GUI export wrote
-    one mixed file. NPTH is empty: the four M3 holes are circles on
+HOW THIS SET DIFFERS FROM THE ONE IN fab/gerbers/, on purpose:
+  - no F.Fab gerber (nor the Courtyard and Margin ones that older sets
+    carried). They are drawings for people, and a fab makes none of them;
+  - the drill comes as two files, PTH and NPTH, where export_gerbers.ps1
+    writes one mixed file. NPTH is empty: the four M3 holes are circles on
     Edge.Cuts, so the fab routes (or drills) them from the outline.
 """
 import argparse
@@ -59,6 +69,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FAB = os.path.join(HERE, "fab")
 BOARD = os.path.join(FAB, "patch_antenna.kicad_pcb")
 OUT_BASE = os.path.join(FAB, "GRBR")
+TRACKED = os.path.join(FAB, "gerbers")      # the plot kept in git (export_gerbers.ps1)
 NAME = "patch_antenna"
 
 # THE LAYERS THIS BOARD HAS, named as KiCad names them. Two copper layers,
@@ -115,6 +126,20 @@ GLOSS = {
 
 class Unsupported(Exception):
     """A gerber construct the mask check cannot read, so it cannot vouch for it."""
+
+
+def rel(path, base=HERE):
+    """`path` relative to the patch folder, for the report.
+
+    ON ANOTHER DRIVE THERE IS NO RELATIVE PATH: os.path.relpath raises
+    ValueError on Windows when --out or a --compare archive is on, say, C:
+    while the repo is on D:, which used to end the run after the plot with
+    no zip and no report. Such a path is given in full instead.
+    """
+    try:
+        return os.path.relpath(path, base)
+    except ValueError:
+        return os.path.abspath(path)
 
 
 class Log:
@@ -247,7 +272,7 @@ def still_protected(before, log):
                if not os.path.isfile(p) or sha256(p) != h]
     if changed:
         for p in changed:
-            log("  CHANGED OR GONE: %s" % os.path.relpath(p, HERE))
+            log("  CHANGED OR GONE: %s" % rel(p))
         return False
     log("  untouched: the board file and %d existing archive files "
         "(hashed before and after)" % (len(before) - 1))
@@ -972,11 +997,19 @@ def describe(s, log):
         log("    drill maps    %s" % ", ".join(s["maps"]))
 
 
+def _hole_key(holes):
+    return sorted((-1.0 if d is None else round(d, 3), str(p)) for d, p in holes)
+
+
 def compare(new, ref, log):
+    """Logs `ref` against this run's set and returns what differs in what a
+    fab makes: fab layers, holes, outline, geometry ([] when nothing).
+    Drawings left out and how the drill is split into files do not count."""
     log("")
-    log("  AGAINST %s (made %s)" % (os.path.relpath(ref["path"], HERE),
+    log("  AGAINST %s (made %s)" % (rel(ref["path"]),
                                    ref["made"].strftime("%Y-%m-%d %H:%M") if ref["made"] else "?"))
     describe(ref, log)
+    differs = []
     a, b = set(new["layers"]), set(ref["layers"])
     fab_a, fab_b = a & MANUFACTURED, b & MANUFACTURED
     log("    -- differences, this run against it --")
@@ -985,16 +1018,23 @@ def compare(new, ref, log):
     else:
         log("    fab layers    only here: %s; only there: %s" % (
             ", ".join(sorted(fab_a - fab_b)) or "-", ", ".join(sorted(fab_b - fab_a)) or "-"))
+        differs.append("fab layers")
     dropped = sorted((b - MANUFACTURED) - (a - MANUFACTURED))
     if dropped:
         log("    not carried   %s (drawings, not made)" % ", ".join(dropped))
-    log("    holes         here %d (%s) / there %d (%s)" % (
+    same_holes = _hole_key(new["holes"]) == _hole_key(ref["holes"])
+    log("    holes         %shere %d (%s) / there %d (%s)" % (
+        "same: " if same_holes else "DIFFERENT: ",
         len(new["holes"]), plated_text(new["holes"]), len(ref["holes"]), plated_text(ref["holes"])))
+    if not same_holes:
+        differs.append("holes")
     log("    drill files   here %s / there %s" % (
         ", ".join(d["file"] for d in new["drills"]) or "-",
         ", ".join(d["file"] for d in ref["drills"]) or "-"))
     oa, ob = outline_text(new["outline"]), outline_text(ref["outline"])
     log("    outline       %s" % ("same: " + oa if oa == ob else "here %s / there %s" % (oa, ob)))
+    if oa != ob:
+        differs.append("outline")
     for name in LAYERS:
         if name in new["layers"] and name in ref["layers"]:
             ga, gb = new["layers"][name], ref["layers"][name]
@@ -1003,6 +1043,19 @@ def compare(new, ref, log):
             else:
                 log("    %-13s DIFFERENT geometry: here %s / there %s" % (
                     name, layer_stats(ga), layer_stats(gb)))
+                differs.append(name)
+    return differs
+
+
+def references(given, tracked=TRACKED):
+    """The sets to compare with: the tracked plot first (when it is there),
+    then each --compare path, each once, as absolute paths."""
+    out = []
+    for path in ([tracked] if os.path.isdir(tracked) else []) + list(given):
+        full = os.path.normcase(os.path.abspath(path))
+        if full not in (os.path.normcase(p) for p in out):
+            out.append(os.path.abspath(path))
+    return out
 
 
 # ── the run ──────────────────────────────────────────────────────────────
@@ -1030,7 +1083,7 @@ def export(cli, where, log):
             shutil.move(os.path.join(gerber, name), os.path.join(maps, name))
             aside.append(name)
     log("  %d files plotted, %d drill maps kept beside the set in %s"
-        % (len(os.listdir(gerber)), len(aside), os.path.relpath(maps, HERE)))
+        % (len(os.listdir(gerber)), len(aside), rel(maps)))
     return gerber
 
 
@@ -1091,7 +1144,7 @@ def main(argv=None):
     log("=" * 78)
     log("PATCH ANTENNA FAB PACKAGE  %s" % tag)
     log("=" * 78)
-    log("  board      %s" % os.path.relpath(BOARD, HERE))
+    log("  board      %s" % rel(BOARD))
     log("  kicad-cli  %s (KiCad %s)" % (cli, version))
     log("  run folder %s" % where)
 
@@ -1157,7 +1210,7 @@ def main(argv=None):
     # KiCad's default FR4 and no finish. JLCPCB takes the order form, not
     # the job file, but a shop that reads it, or a person copying from it,
     # gets the wrong laminate: on KB-6164-class FR4 (eps_r ~4.6) the patch
-    # lands ~25 MHz low (WIP.md, pre-fab gates).
+    # lands ~25 MHz low (docs/fab_order.md, "Laminate").
     job = os.path.join(gerber, NAME + "-job.gbrjob")
     if os.path.isfile(job):
         with open(job, encoding="utf-8") as f:
@@ -1186,17 +1239,29 @@ def main(argv=None):
     make_zip(gerber, archive)
     new = summarize(archive)
     log("")
-    log("ARCHIVE %s" % os.path.relpath(archive, HERE))
+    log("ARCHIVE %s" % rel(archive))
     describe(new, log)
-    for ref in a.compare:
-        compare(new, summarize(os.path.abspath(ref)), log)
+    for ref in references(a.compare):
+        differs = compare(new, summarize(ref), log)
+        if os.path.normcase(ref) == os.path.normcase(os.path.abspath(TRACKED)):
+            log("    TRACKED PLOT  " + tracked_verdict(differs))
 
     log("")
     log("SAFETY")
     safe = still_protected(before, log)
     log.save(report)
-    print("  report    %s" % os.path.relpath(report, HERE))
+    print("  report    %s" % rel(report))
     return 0 if safe else 1
+
+
+def tracked_verdict(differs):
+    """What a comparison with fab/gerbers/ means for the plot kept in git."""
+    if not differs:
+        return ("fab/gerbers/ is current: the same fab layers, holes and "
+                "outline as this run")
+    return ("fab/gerbers/ is STALE (%s differ): re-plot it with "
+            "fab/export_gerbers.ps1 and commit it with the board"
+            % ", ".join(differs))
 
 
 def refuse(log, report, before, why):
@@ -1307,6 +1372,51 @@ def selftest():
             verdicts.append(drc(report, lambda text: None))
         failed += check("DRC: all accepted passes; a stale acceptance or a new "
                         "error fails", verdicts == [True, False, False])
+    finally:
+        shutil.rmtree(base)
+
+    # PATHS ON ANOTHER DRIVE. --out C:\... or --compare with a download in
+    # C:\Users\...\Downloads, run from the repo on D:, made os.path.relpath
+    # raise ValueError: no zip, or no report and no SAFETY check.
+    drive = os.path.splitdrive(HERE)[0]
+    other = (("R:" if drive.upper() == "Q:" else "Q:") + "\\elsewhere\\set.zip"
+             if drive else "/elsewhere/set.zip")
+    try:
+        far = rel(other)
+    except ValueError as e:
+        far = "ValueError: %s" % e
+    failed += check("a path on another drive is reported in full",
+                    (not drive or far == os.path.abspath(other))
+                    and rel(BOARD) == os.path.join("fab", NAME + ".kicad_pcb"))
+    base = tempfile.mkdtemp()
+    try:
+        sets = {}
+        for tag, cu in (("new", _rect(0, 0, 10, 10)), ("same", _rect(0, 0, 10, 10)),
+                        ("other", _rect(0, 0, 9, 10))):
+            os.mkdir(os.path.join(base, tag))
+            with open(os.path.join(base, tag, NAME + "-F_Cu.gtl"), "w",
+                      encoding="utf-8") as f:
+                f.write(_gerber("Copper,L1,Top", cu))
+            sets[tag] = summarize(os.path.join(base, tag))
+        sets["same"]["path"] = other
+        lines, got = [], []
+        try:
+            got.append(compare(sets["new"], sets["same"], lines.append))
+            got.append(compare(sets["new"], sets["other"], lines.append))
+        except ValueError as e:
+            lines.append("ValueError: %s" % e)
+        failed += check("compare: a set on another drive is read and named in full",
+                        got[:1] == [[]]
+                        and any(os.path.abspath(other) in ln for ln in lines))
+        failed += check("compare: other top copper differs, so the tracked plot is stale",
+                        got[1:] == [["F.Cu"]] and "STALE" in tracked_verdict(got[1])
+                        and "current" in tracked_verdict(got[0]))
+        new_dir, other_dir = os.path.join(base, "new"), os.path.join(base, "other")
+        failed += check("the tracked plot is compared first, and each set once",
+                        references([new_dir, other_dir], tracked=new_dir)
+                        == [new_dir, other_dir]
+                        and references([other_dir], tracked=os.path.join(base, "gone"))
+                        == [other_dir])
     finally:
         shutil.rmtree(base)
     print("selftest: %s" % ("all passed" if not failed else "%d FAILED" % failed))

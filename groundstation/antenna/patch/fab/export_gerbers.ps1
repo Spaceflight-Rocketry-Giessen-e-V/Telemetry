@@ -6,6 +6,11 @@
 #
 # Requires a kicad-cli whose major version is >= the board's format (a KiCad-10 board needs
 # KiCad 10). Run:   pwsh groundstation/antenna/patch/fab/export_gerbers.ps1
+#
+# Before an order, check the board with ../fab.py (python groundstation/antenna/patch/fab.py):
+# it runs the design rule check and the top-copper-free-of-mask check on a fresh plot of its
+# own in fab/GRBR/<date>/, and says whether ./gerbers/ still matches that plot. It never
+# writes into ./gerbers/ or the zip; this script is the one that refreshes them.
 $ErrorActionPreference = 'Stop'
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path        # .../patch/fab
@@ -51,3 +56,4 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $gdir '*') -DestinationPath $zip
 Write-Host "OK - refreshed $gdir"
 Write-Host "OK - wrote $zip  (upload THIS to JLCPCB)"
+Write-Host "Check before ordering: python $(Join-Path (Split-Path -Parent $here) 'fab.py')"

@@ -68,6 +68,14 @@ python D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab.py
 (The paths are those of one checkout. Elsewhere, use your own path: the script finds the
 board next to itself, wherever it is run from.)
 
+How it fits with the other fab files: `fab/export_gerbers.ps1` re-plots the tracked set
+`fab/gerbers/` and zips it as `fab/patch_antenna_gerbers.zip`, the set JLCPCB processed in
+August 2026; `fab/hooks/pre-commit` refuses a commit that changes the board without that
+re-plot; [docs/fab_order.md](docs/fab_order.md) is the order form. `fab.py` is the check
+before an order. It plots a fresh set of its own and sets `fab/gerbers/` against it; when
+the two differ in a fab layer, the holes or the outline, the report says the tracked plot is
+stale and names `export_gerbers.ps1`. It never writes into `fab/gerbers/` or the zip.
+
 What it does:
 
 - runs kicad-cli's design rule check first and reports every finding. The five this board
@@ -82,9 +90,12 @@ What it does:
 - writes everything into a new, git-ignored folder `fab/GRBR/<date>/`:
   `patch_antenna_gerbers_<date>.zip`, `drc.json`, `fab-report.txt` and `drill-map/`. It never
   overwrites the board file or an existing archive (a second run on the same day gets
-  `<date>_2`).
+  `<date>_2`). `--out` puts that folder elsewhere, on any drive;
+- sets the new archive against `fab/gerbers/` (layers, holes, outline, geometry per layer).
+  The new set leaves out `F.Fab` and splits the drill into PTH and NPTH, on purpose; neither
+  counts as a difference.
 
-To set the new archive against an older one (layers, holes, outline, geometry per layer):
+To set it against an older archive as well (repeatable; a zip or a folder, on any drive):
 
 ```powershell
 python D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab.py --compare D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab\patch_antenna_gerbers.zip
@@ -98,7 +109,8 @@ python D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab.py --se
 
 The order must state the laminate (NP-140F, εr 4.15) and a surface finish for the bare top
 copper. The job file in the archive cannot do that, because the board declares no stackup and
-KiCad writes its default FR4 (see the pre-fab gates in `WIP.md`).
+KiCad writes its default FR4 (see "Laminate" in [docs/fab_order.md](docs/fab_order.md) and the
+pre-fab gates in [docs/research.md](docs/research.md) §9).
 
 ## A note on reproducibility
 

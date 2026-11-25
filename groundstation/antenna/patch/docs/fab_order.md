@@ -6,8 +6,9 @@ Ordering checklist for the 869.525 MHz RHCP patch board. Parts list is in
 
 > ## ⛔ Two things to settle BEFORE you order
 >
-> 1. **Re-plot the Gerbers.** The Gerbers tracked in `fab/gerbers/` are **stale** — see
->    [Gerber status](#gerber-status) below. Re-export them from the current board first.
+> 1. **Run the fab check.** `python groundstation/antenna/patch/fab.py` runs the design rule
+>    check and the top-mask check on a fresh plot and says whether the Gerbers tracked in
+>    `fab/gerbers/` still match the board — see [Gerber status](#gerber-status) below.
 > 2. **Confirm the laminate εr in writing.** JLCPCB's standard FR-4 is **not** NP-140F, and the
 >    wrong εr detunes the antenna by ~25 MHz — see [Laminate](#laminate--the-one-that-matters).
 
@@ -92,19 +93,37 @@ Either is acceptable; the radome protects the exposed copper.
 
 ## Gerber status
 
-**The Gerbers in `fab/gerbers/` are stale — re-plot before ordering.**
+**The Gerbers in `fab/gerbers/` are current.**
 
-- They were plotted **2026-06-16** with **KiCad 9.0.7**.
-- `fab/patch_antenna.kicad_pcb` was since re-saved in **KiCad 10.0** (last change 2026-08-01,
-  `generator_version "10.0"`), so the tracked Gerbers no longer correspond to the current board.
-- The geometry difference is confined to a **front-silkscreen** graphic — copper, soldermask,
-  board outline, vias and mounting holes are unchanged, so the *electrical and mechanical* board
-  is identical. But the export is stale and unverified; don't ship it as-is.
+- They were plotted **2026-08-26** with **KiCad 9.0.7**, when the board was regenerated from
+  `src/kicad_export.py` (front silk `trunc 8.25 mm`). Zipped as `fab/patch_antenna_gerbers.zip`,
+  that is the set JLCPCB processed.
+- `fab.py` plotted the board afresh on **2026-11-25** and found the same copper, mask, silk,
+  outline and holes on all seven fab layers, both in `fab/gerbers/` and in that zip.
+- Before the next order, run the check below again: it says so when the board has moved on.
 
-### Version note — you need KiCad 10 to re-plot
-The board is a **KiCad 10** file. `kicad-cli` 9.0.x **cannot load it** ("Failed to load board").
-Re-plot on a machine with **KiCad 10** (or newer). This is also why the Gerbers drifted: the board
-was edited in KiCad 10 on another machine and never re-plotted.
+### Version note
+The board is written by `src/kicad_export.py` in KiCad's 8.0 file format (`version 20231231`),
+so KiCad 8 or newer loads it. An earlier copy saved by **KiCad 10** could not be loaded by
+`kicad-cli` 9.0.x; regenerating the board on 2026-08-26 ended that. If the board is ever saved
+by a newer KiCad again, plot it with that KiCad.
+
+### Check before ordering (one command)
+From the repo root:
+
+```
+python groundstation/antenna/patch/fab.py
+```
+
+It runs kicad-cli's design rule check (the five findings this board has on purpose are listed
+in `fab.ACCEPTED`), plots the seven fab layers and the drill into a new, git-ignored folder
+`fab/GRBR/<date>/`, checks that the whole top copper is free of solder mask, and sets
+`fab/gerbers/` against that plot. The report (`fab-report.txt` there) ends with either
+`fab/gerbers/ is current` or `fab/gerbers/ is STALE`; in the second case refresh it as below.
+It never writes into `fab/gerbers/` or the zip. Its own archive,
+`fab/GRBR/<date>/patch_antenna_gerbers_<date>.zip`, has the same fab layers without `F.Fab`
+and with the drill split into PTH and NPTH files; either zip can go to JLCPCB. More options
+(`--compare`, `--out`, `--selftest`) are in [SETUP.md](../SETUP.md).
 
 ### To refresh (one command)
 From the repo root, on a machine with a matching KiCad:
@@ -115,8 +134,8 @@ pwsh groundstation/antenna/patch/fab/export_gerbers.ps1
 
 It locates `kicad-cli`, re-plots `gerbers/` from the board, and writes
 `fab/patch_antenna_gerbers.zip` — **upload that zip to JLCPCB.** Then commit the refreshed
-`fab/gerbers/` so the folder stays self-consistent. (Manual fallback: KiCad ▸ File ▸ Fabrication
-Outputs ▸ Gerbers, then Generate Drill Files.)
+`fab/gerbers/` so the folder stays self-consistent, and run the check above once more.
+(Manual fallback: KiCad ▸ File ▸ Fabrication Outputs ▸ Gerbers, then Generate Drill Files.)
 
 ### Guard — Gerbers can't silently go stale again
 A `pre-commit` hook (`fab/hooks/pre-commit`) **blocks any commit that changes the board without
