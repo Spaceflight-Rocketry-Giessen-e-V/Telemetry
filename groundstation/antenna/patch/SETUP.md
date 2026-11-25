@@ -54,6 +54,52 @@ python run.py
 | `ImportError: DLL load failed while importing CSXCAD` | DLLs not found: no native openEMS, or `OPENEMS_INSTALL_PATH` wrong/unset and openEMS isn't at `C:\Program Files\openEMS`. | Install native openEMS (step 1) and set `OPENEMS_INSTALL_PATH` to its folder. |
 | `... is not a supported wheel on this platform` | Python minor ≠ the wheel's `cp` tag (e.g. `cp310` wheel into a 3.14 venv). | Use a Python whose version matches the wheels, or get wheels built for your Python. |
 
+## Fab package (Gerbers + drill)
+
+`fab.py` makes the fab package from `fab/patch_antenna.kicad_pcb` in one command. It
+needs only Python 3 and KiCad 8 or newer, not the openEMS setup above: it finds
+`kicad-cli` by itself (`--cli PATH`, then `KICAD_CLI`, then PATH, then the standard KiCad
+install, newest version first).
+
+```powershell
+python D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab.py
+```
+
+(The paths are those of one checkout. Elsewhere, use your own path: the script finds the
+board next to itself, wherever it is run from.)
+
+What it does:
+
+- runs kicad-cli's design rule check first and reports every finding. The five this board
+  has on purpose (the SMA lands and the ground plane reach the board edge; the back-silk
+  sunburst is cut by an M3 hole) are listed in `fab.ACCEPTED` with their reasons. Any other
+  error, or an accepted entry that no longer occurs, stops the run;
+- plots F.Cu, B.Cu, F.Mask, B.Mask, F.SilkS, B.SilkS and Edge.Cuts, plus the drill as
+  Excellon with plated and non-plated holes in separate files (NPTH is empty: the four M3
+  holes are circles on Edge.Cuts). The drill maps are kept out of the archive;
+- checks, from the plotted gerbers, that the whole top copper is free of solder mask (the
+  simulation models bare copper);
+- writes everything into a new, git-ignored folder `fab/GRBR/<date>/`:
+  `patch_antenna_gerbers_<date>.zip`, `drc.json`, `fab-report.txt` and `drill-map/`. It never
+  overwrites the board file or an existing archive (a second run on the same day gets
+  `<date>_2`).
+
+To set the new archive against an older one (layers, holes, outline, geometry per layer):
+
+```powershell
+python D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab.py --compare D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab\patch_antenna_gerbers.zip
+```
+
+To test the checks themselves (no KiCad needed):
+
+```powershell
+python D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab.py --selftest
+```
+
+The order must state the laminate (NP-140F, εr 4.15) and a surface finish for the bare top
+copper. The job file in the archive cannot do that, because the board declares no stackup and
+KiCad writes its default FR4 (see the pre-fab gates in `WIP.md`).
+
 ## A note on reproducibility
 
 The bindings are **not redistributable from any public index**, and the openEMS build
