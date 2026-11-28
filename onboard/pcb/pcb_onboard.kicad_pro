@@ -520,7 +520,7 @@
     ]
   },
   "meta": {
-    "filename": "TelemetryOnboard.kicad_pro",
+    "filename": "pcb_onboard.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -807,8 +807,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "TelemetryOnboard.kicad_sch",
-        "name": "TelemetryOnboard",
+        "filename": "pcb_onboard.kicad_sch",
+        "name": "pcb_onboard",
         "uuid": "a51e9d97-2dc7-47e6-bab2-df98d7ad5ab9"
       }
     ],

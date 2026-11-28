@@ -42,9 +42,9 @@ jobs:
         id: export
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          kicad-cli jobset run --stop-on-error -f '.github/kicad-workflow/export.kicad_jobset' 'onboard/pcb/TelemetryOnboard.kicad_pro'
-          kicad-cli jobset run --stop-on-error -f '.github/kicad-workflow/export.kicad_jobset' 'groundstation/pcb/Motherboard/TelemetryGroundstationMB.kicad_pro'
-          kicad-cli jobset run --stop-on-error -f '.github/kicad-workflow/export.kicad_jobset' 'groundstation/pcb/Daughterboard/TelemetryGroundstationDB.kicad_pro'
+          kicad-cli jobset run --stop-on-error -f '.github/kicad-workflow/export.kicad_jobset' 'onboard/pcb/pcb_onboard.kicad_pro'
+          kicad-cli jobset run --stop-on-error -f '.github/kicad-workflow/export.kicad_jobset' 'groundstation/pcb/Motherboard/pcb_motherboard.kicad_pro'
+          kicad-cli jobset run --stop-on-error -f '.github/kicad-workflow/export.kicad_jobset' 'groundstation/pcb/Daughterboard/pcb_daughterboard.kicad_pro'
           git add --all
           {
             echo 'changed_files<<EOF'
