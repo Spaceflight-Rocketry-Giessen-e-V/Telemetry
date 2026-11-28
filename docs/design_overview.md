@@ -304,6 +304,8 @@ The encoding and decoding of packets according to our [packet structure](packet_
 
 Previously, we only used dipole stick antennas ([Linx ANT-868-CW-HW-SMA](https://www.digikey.de/en/products/detail/te-connectivity-linx/ANT-868-CW-HW-SMA/5592340)) for our telemetry system. Currently, we develop own antennas to be able to adapt them to our specific needs. Our plan is to use a QFH antenna with an omnidirectional radiation pattern on the flight computer and a directional helical antenna on the ground side.
 
+Many resources on antennas can be found on [antenna-theory.com](https://www.antenna-theory.com/).
+
 ## Groundstation 869 MHz Helical Antenna
 
 ### Geometric Design
@@ -375,17 +377,23 @@ A male-to-male panel-mount sma connector connects the coaxial cable, the reflect
 
 ## Onboard 869 Mhz QFH Antenna
 
-> Informations will be added. See [#43](/../../issues/43)
+An overview on QFH antennas can be found on [jcoppens.com](https://jcoppens.com/ant/qfh/index.en.php), as of 11/2026 only available on [archive.org](https://web.archive.org/web/20260402131610/https://jcoppens.com/ant/qfh/index.en.php).
 
 ### Geometric Design
 
-Many resources on antennas: [antenna-theory.com](https://www.antenna-theory.com/)
+We recommend using the QFH calculator from [jcoppens.com](https://jcoppens.com/ant/qfh/calc.en.php), as of 11/2026 only available on [archive.org](https://web.archive.org/web/20260425010906/https://jcoppens.com/ant/qfh/calc.en.php). The following images show the inputs and outputs of the calculator.
 
-Information on QFH antennas: [jcoppens.com](https://jcoppens.com/ant/qfh/index.en.php)
+<p align="center"><img src="./images/design_overview/qfh_calculator_1.png" width = 600/></p>
 
-Information on connecting QFH antennas: [jcoppens.com](https://jcoppens.com/ant/qfh/adapt.en.php)
+<p align="center"><img src="./images/design_overview/qfh_calculator_2.png" width = 600/></p>
+
+<p align="center"><img src="./images/design_overview/qfh_calculator_3.png" width = 600/></p>
 
 ### Mechanical Design
+
+> Informations will be added. See [#43](/../../issues/43) and [#61](/../../issues/61)
+
+Information on connecting QFH antennas (balun): [jcoppens.com](https://jcoppens.com/ant/qfh/adapt.en.php)
 
 ### Simulations
 
