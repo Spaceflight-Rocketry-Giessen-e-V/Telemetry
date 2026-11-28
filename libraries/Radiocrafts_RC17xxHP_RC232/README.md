@@ -6,6 +6,7 @@ A library for configuring and using Radiocrafts RC17xxHP-RC232 radio modules.
 
 - [Features](#features)
 - [Limitations](#limitations)
+- [Installation](#installation)
 - [Examples](#examples)
 - [Reference](#reference)
 - [Contributing](#contributing)
@@ -25,6 +26,10 @@ A library for configuring and using Radiocrafts RC17xxHP-RC232 radio modules.
 - The input and output of non-volatile memory parameters is handled with their binary values and not their real-world values. 
 - Currently, there is no error handling implemented. Different error sources cannot be distinguished.
 - Flow Control is not implemented yet.
+
+## Installation
+
+Check our own [installation guide](https://github.com/Spaceflight-Rocketry-Giessen-e-V/Telemetry/blob/main/docs/user_manual.md#libraries-usage) or the [PlatformIO Registry installation guide](https://registry.platformio.org/libraries/sprog-ev/Radiocrafts_RC17xxHP_RC232/installation).
 
 ## Examples
 

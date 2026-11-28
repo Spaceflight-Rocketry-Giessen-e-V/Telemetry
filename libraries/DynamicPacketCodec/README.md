@@ -42,10 +42,7 @@ A library for dynamically encoding and decoding data packets and handling the pa
 
 #### Including the library
 
-Place the library in the `lib` folder of the PlatformIO project or include the folder in the `lib_deps` of the `platformio.ini` file.
-```c
-#include "DynamicPacketCodec.h"
-```
+Check our own [installation guide](https://github.com/Spaceflight-Rocketry-Giessen-e-V/Telemetry/blob/main/docs/user_manual.md#libraries-usage) or the [PlatformIO Registry installation guide](https://registry.platformio.org/libraries/sprog-ev/DynamicPacketCodec/installation).
 
 #### Initializing a packet object
 

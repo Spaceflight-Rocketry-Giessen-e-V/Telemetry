@@ -17,7 +17,7 @@ With the data rate of 1.2 kbps, the desired sampling rate of 10 Hz and the desir
 This document describes the specific use of the 12 byte data packets.
 We distinguish between [Flight Data Packets](#flight-data-packet-structure-overview), which are being sent 9 times every second, and [Telemetry Data Packets](#telemetry-data-packet-structure-overview), which are being sent once every second.
 
-The encoding and decoding of the data packets is carried out by the included [Packet Library](/../common/libraries/Packet/).
+The encoding and decoding of the data packets is carried out by the included [Packet Library](./../libraries/DynamicPacketCodec/).
 
 The groundstation appends the received signal strength RSSI as the 13th byte (#12 in the following tables) during receiving. This byte is thus not transmitted and not present in the library encode functions.
 
