@@ -36,6 +36,23 @@ from src.params import PatchParams, default_params
 
 _ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'archive')
 
+# ── Fab minimums for the silkscreen (JLCPCB: 0.15 mm stroke, 1.0 mm character height) ──
+# Every silk line, table rule and text stroke is at least SILK_PEN_MIN wide and every silk
+# text is at least SILK_TEXT_MIN high; _txt() enforces both so a later edit cannot slip under.
+SILK_PEN_MIN  = 0.15    # mm — thinnest silk stroke
+SILK_TEXT_MIN = 1.0     # mm — smallest silk character height
+
+# ── Declared stackup: what the Gerber job file tells a fab about the laminate and finish ──
+# Without a stackup KiCad writes its own default (FR4, finish None) into the job file, which
+# contradicts the order (docs/fab_order.md: Nan Ya NP-140F, lead-free HASL). The laminate
+# values come from config.py (substrate_material / _epsR / _tanD / _thickness); copper and
+# mask thicknesses are KiCad's defaults, so the total stays config.substrate_thickness.
+# 'HAL lead-free' is KiCad's name for lead-free HASL (docs/fab_order.md's default finish).
+LAMINATE_VENDOR = 'Nan Ya'
+COPPER_T        = 0.035   # mm — 1 oz outer copper (docs/fab_order.md: Outer Copper Weight)
+MASK_T          = 0.01    # mm — solder mask
+COPPER_FINISH   = 'HAL lead-free'
+
 
 def _pts_str(verts) -> str:
     return ' '.join(f'(xy {x:.4f} {y:.4f})' for x, y in verts)
@@ -90,7 +107,10 @@ def _txt(s, x, y, layer='F.SilkS', size=1.0, just='left', mirror=False, bold=Fal
     # else (justify center) is emitted and the board fails to load.
     toks = (['mirror'] if mirror else []) + ([just] if just in ('left', 'right') else [])
     just_clause = f' (justify {" ".join(toks)})' if toks else ''
+    size = max(size, SILK_TEXT_MIN) if layer.endswith('SilkS') else size   # fab minimum height
     th = round(size * (0.18 if bold else 0.14), 3)
+    if layer.endswith('SilkS'):
+        th = max(th, SILK_PEN_MIN)                                          # fab minimum stroke
     at = f'{x:.4f} {y:.4f}' + (f' {angle:.0f}' if angle else '')
     return [f'  (gr_text "{s}"',
             f'    (at {at}) (layer "{layer}")',
@@ -117,10 +137,10 @@ def _silk_table(rows, x0, y0, col_w, row_h, layer, board_w=None, size=1.0):
     ncol, nrow = len(col_w), len(rows)
     Wt, Ht = sum(col_w), nrow * row_h
     for i in range(nrow + 1):                                   # horizontal rules
-        out += _seg(X(x0), y0 + i * row_h, X(x0 + Wt), y0 + i * row_h, layer, 0.12)
+        out += _seg(X(x0), y0 + i * row_h, X(x0 + Wt), y0 + i * row_h, layer, SILK_PEN_MIN)
     cx = x0
     for j in range(ncol + 1):                                   # vertical rules
-        out += _seg(X(cx), y0, X(cx), y0 + Ht, layer, 0.12)
+        out += _seg(X(cx), y0, X(cx), y0 + Ht, layer, SILK_PEN_MIN)
         if j < ncol:
             cx += col_w[j]
     for i, row in enumerate(rows):                              # cell text
@@ -292,6 +312,39 @@ def _svg_silk(svg_file, cx, cy, target_mm, layer='F.SilkS', board_w=None, anchor
     return [f'  (gr_poly (pts {_pts_str(compound)}) (layer "{layer}") (width 0) (fill solid))']
 
 
+def _setup_lines(substrate_h: float) -> list:
+    """The board's (setup ...) block: the declared stackup, then the mask clearance.
+
+    The stackup names the laminate (config.py: NP-140F, eps_r, tan d), the copper and mask
+    around it, and the surface finish, so the Gerber job file carries them instead of KiCad's
+    default FR4 / finish None. The copper and mask layers add up with the core to
+    `substrate_h` (1.6 mm: 0.035 + 1.51 + 0.035 + 2 x 0.01).
+
+    KiCad's job file writes the dielectric's material name but not its epsilon_r, so the
+    material string carries eps_r too ("Nan Ya NP-140F, eps_r 4.15"); the board file itself
+    also holds (epsilon_r ...) and (loss_tangent ...).
+    """
+    core = round(substrate_h - 2 * COPPER_T - 2 * MASK_T, 4)
+    return [
+        '  (setup',
+        '    (stackup',
+        '      (layer "F.SilkS" (type "Top Silk Screen"))',
+        f'      (layer "F.Mask" (type "Top Solder Mask") (thickness {MASK_T:g}))',
+        f'      (layer "F.Cu" (type "copper") (thickness {COPPER_T:g}))',
+        f'      (layer "dielectric 1" (type "core") (thickness {core:g}) '
+        f'(material "{LAMINATE_VENDOR} {config.substrate_material}, eps_r {config.substrate_epsR:g}") '
+        f'(epsilon_r {config.substrate_epsR:g}) (loss_tangent {config.substrate_tanD:g}))',
+        f'      (layer "B.Cu" (type "copper") (thickness {COPPER_T:g}))',
+        f'      (layer "B.Mask" (type "Bottom Solder Mask") (thickness {MASK_T:g}))',
+        '      (layer "B.SilkS" (type "Bottom Silk Screen"))',
+        f'      (copper_finish "{COPPER_FINISH}")',
+        '      (dielectric_constraints no)',
+        '    )',
+        '    (pad_to_mask_clearance 0)',
+        '  )',
+    ]
+
+
 def write_kicad_pcb(p: PatchParams, substrate_h: float, output_path: str) -> None:
     """Write a KiCad 7/8 .kicad_pcb for the single-feed corner-truncated RHCP patch.
 
@@ -372,7 +425,7 @@ def write_kicad_pcb(p: PatchParams, substrate_h: float, output_path: str) -> Non
         '    (44 "Edge.Cuts" user)',
         '    (49 "F.Fab" user)',
         '  )',
-        '  (setup (pad_to_mask_clearance 0))',
+        *_setup_lines(substrate_h),
         '  (net 0 "")',
         '',
     ]
@@ -460,7 +513,7 @@ def write_kicad_pcb(p: PatchParams, substrate_h: float, output_path: str) -> Non
                    (board - HOLE_OFF, board - HOLE_OFF)):
         lines.append(f'  (gr_circle (center {mx:.4f} {my:.4f}) '
                      f'(end {mx + HOLE_D / 2:.4f} {my:.4f}) (layer "Edge.Cuts") (width 0.1))')
-        lines += _txt('M3', mx + 2.6, my + 0.3, 'F.SilkS', 0.9)
+        lines += _txt('M3', mx + 2.6, my + 0.3, 'F.SilkS', SILK_TEXT_MIN)
     lines.append('')
 
     # ── shared positions / live performance for the back datasheet ──
@@ -513,8 +566,8 @@ def write_kicad_pcb(p: PatchParams, substrate_h: float, output_path: str) -> Non
     _pdx = (board / 2.0 - h + board / 2.0 - fw / 2.0) / 2.0   # centre of the clear strip UNDER the patch, left of the feed
     lines += _txt(f'Patch {p.W_mm:.1f} mm sq', _pdx, _pb + 6.0, 'F.SilkS', 1.0, 'center')    # under the patch (clear of the feed)
     lines += _txt(f'trunc {p.trunc_mm:.2f} mm', _pdx, _pb + 10.0, 'F.SilkS', 1.0, 'center')  #   corner-chamfer size (2dp: 8.25, not 8.2)
-    lines += _txt(f'inset {inset_cap:.1f} mm', sma_kx + 4.0, sma_ky - 11.0, 'F.SilkS', 0.95)  # near the feed
-    lines += _txt(f'feed 50R w{fw:.2f} mm', sma_kx + 4.0, sma_ky - 14.5, 'F.SilkS', 0.9)
+    lines += _txt(f'inset {inset_cap:.1f} mm', sma_kx + 4.0, sma_ky - 11.0, 'F.SilkS', SILK_TEXT_MIN)  # near the feed
+    lines += _txt(f'feed 50R w{fw:.2f} mm', sma_kx + 4.0, sma_ky - 14.5, 'F.SilkS', SILK_TEXT_MIN)
 
     # SMA part label on bare substrate beside the launch land (no over-pad markers —
     # silk over exposed copper is dropped in fab).
@@ -528,7 +581,7 @@ def write_kicad_pcb(p: PatchParams, substrate_h: float, output_path: str) -> Non
 
     # ════════════════ BACK SILK - datasheet (mirrored to read from the back) ════════════════
     lines += _txt('Ground-station RHCP receive antenna - 869.5 MHz rocket telemetry downlink, '
-                  'wide-beam backup', board - 12.0, 8.0, 'B.SilkS', 0.95, 'left', mirror=True)
+                  'wide-beam backup', board - 12.0, 8.0, 'B.SilkS', SILK_TEXT_MIN, 'left', mirror=True)
     lines += _txt('RHCP SINGLE-FEED PATCH  -  DATASHEET', board - 12.0, 14.0,
                   'B.SilkS', 2.2, 'left', mirror=True, bold=True)
     rhcp = 'RHCP' if res.get('rhcp', True) else 'LHCP'
@@ -578,7 +631,8 @@ def write_kicad_pcb(p: PatchParams, substrate_h: float, output_path: str) -> Non
 
     lines.append(')')
 
-    with open(output_path, 'w', encoding='utf-8') as f:
+    # newline='\n': LF on Windows too, the line ending the tracked board has (.gitattributes eol=lf)
+    with open(output_path, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(lines) + '\n')
 
     print(f'KiCad PCB written : {output_path}')

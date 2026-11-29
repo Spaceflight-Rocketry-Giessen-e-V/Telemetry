@@ -108,9 +108,12 @@ python D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab.py --se
 ```
 
 The order must state the laminate (NP-140F, εr 4.15) and a surface finish for the bare top
-copper. The job file in the archive cannot do that, because the board declares no stackup and
-KiCad writes its default FR4 (see "Laminate" in [docs/fab_order.md](docs/fab_order.md) and the
-pre-fab gates in [docs/research.md](docs/research.md) §9).
+copper. The board declares that stackup (`src/kicad_export.py`, values from `config.py`: Nan Ya
+NP-140F, 2 layers, 1.6 mm, εr 4.15, lead-free HASL), so the job file in the archive names it
+instead of KiCad's default FR4 and no finish, and `fab.py` prints it under "STACKUP". The order
+form and the Remarks still say it too (see "Laminate" in [docs/fab_order.md](docs/fab_order.md)
+and the pre-fab gates in [docs/research.md](docs/research.md) §9): JLCPCB takes the order form,
+not the job file.
 
 ## A note on reproducibility
 

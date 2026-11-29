@@ -15,6 +15,7 @@ in one place that is not propagated is caught HERE instead of shipping a mismatc
 import _bootstrap  # noqa: F401  - project root on sys.path (no openEMS solve needed)
 import json
 import os
+import re
 import sys
 
 import config
@@ -64,9 +65,57 @@ def test_datasheet_quotes_locked_numbers():
     assert not missing, 'docs/research.md no longer quotes the locked design: ' + ', '.join(missing)
 
 
+_BOARD = os.path.join(_ROOT, 'fab', 'patch_antenna.kicad_pcb')
+
+
+def _board():
+    with open(_BOARD, encoding='utf-8') as f:
+        return f.read()
+
+
+def test_board_declares_the_stackup():
+    """The board's stackup names the laminate (config.py's NP-140F, eps_r, tan d, 1.6 mm) and a
+    surface finish, so the Gerber job file does not fall back to KiCad's FR4 / finish None."""
+    txt = _board()
+    core = re.search(r'\(layer "dielectric 1"[^\n]*', txt)
+    assert core, 'fab/patch_antenna.kicad_pcb declares no stackup (re-run src/kicad_export.py)'
+    core = core.group(0)
+    bad = []
+    if config.substrate_material not in (re.search(r'\(material "([^"]*)"', core) or [None, ''])[1]:
+        bad.append(f'material is not {config.substrate_material}')
+    for key, want in (('epsilon_r', config.substrate_epsR), ('loss_tangent', config.substrate_tanD)):
+        got = re.search(r'\(%s ([\d.]+)\)' % key, core)
+        if not got or abs(float(got.group(1)) - want) > 1e-6:
+            bad.append(f'{key} is {got and got.group(1)}, config.py says {want}')
+    total = sum(float(t) for t in re.findall(r'\(layer "[^"]+" \(type "[^"]+"\) \(thickness ([\d.]+)\)', txt))
+    if abs(total - config.substrate_thickness) > 1e-3:
+        bad.append(f'stackup adds up to {total:g} mm, config.py says {config.substrate_thickness}')
+    finish = re.search(r'\(copper_finish "([^"]*)"\)', txt)
+    if not finish or finish.group(1) in ('', 'None'):
+        bad.append('no copper finish declared')
+    assert not bad, 'board stackup disagrees with config.py: ' + '; '.join(bad)
+
+
+def test_silk_meets_fab_minimums():
+    """JLCPCB silkscreen minimums: every silk text >= 1.0 mm high with a stroke >= 0.15 mm, every
+    silk line >= 0.15 mm (src/kicad_export.py SILK_TEXT_MIN / SILK_PEN_MIN)."""
+    txt = _board()
+    bad = []
+    for m in re.finditer(r'\(gr_text "([^"]*)"\s*\(at [^)]*\) \(layer "[FB]\.SilkS"\)\s*'
+                         r'\(effects \(font \(size ([\d.]+) [\d.]+\) \(thickness ([\d.]+)\)\)', txt):
+        if float(m.group(2)) < 1.0 - 1e-9 or float(m.group(3)) < 0.15 - 1e-9:
+            bad.append(f'text "{m.group(1)[:30]}" size {m.group(2)} thickness {m.group(3)}')
+    for m in re.finditer(r'\(gr_line \(start [^)]*\) \(end [^)]*\) \(layer "[FB]\.SilkS"\) '
+                         r'\(width ([\d.]+)\)', txt):
+        if float(m.group(1)) < 0.15 - 1e-9:
+            bad.append(f'silk line width {m.group(1)}')
+    assert not bad, 'silk below the fab minimum: ' + '; '.join(bad[:6])
+
+
 if __name__ == '__main__':
     fails = 0
-    for fn in (test_config_matches_results_json, test_datasheet_quotes_locked_numbers):
+    for fn in (test_config_matches_results_json, test_datasheet_quotes_locked_numbers,
+               test_board_declares_the_stackup, test_silk_meets_fab_minimums):
         try:
             fn()
             print(f'PASS  {fn.__name__}')

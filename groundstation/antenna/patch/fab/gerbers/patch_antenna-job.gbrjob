@@ -5,7 +5,7 @@
       "Application": "Pcbnew",
       "Version": "9.0.7"
     },
-    "CreationDate": "2026-08-26T21:23:55+02:00"
+    "CreationDate": "2026-11-29T05:27:36+01:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -19,7 +19,7 @@
     },
     "LayerNumber": 2,
     "BoardThickness": 1.6,
-    "Finish": "None"
+    "Finish": "HAL lead-free"
   },
   "DesignRules": [
     {
@@ -89,7 +89,7 @@
     {
       "Type": "Dielectric",
       "Thickness": 1.51,
-      "Material": "FR4",
+      "Material": "Nan Ya NP-140F, eps_r 4.15",
       "Name": "F.Cu/B.Cu",
       "Notes": "Type: dielectric layer 1 (from F.Cu to B.Cu)"
     },

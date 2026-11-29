@@ -1206,11 +1206,13 @@ def main(argv=None):
             "bottom is masked" % (len(bmask["regions"]) + len(bmask["flashes"])))
 
     # WHAT THE JOB FILE TELLS A FAB ABOUT THE MATERIAL. KiCad writes the
-    # board's stackup into it, and this board declares none, so it says
-    # KiCad's default FR4 and no finish. JLCPCB takes the order form, not
-    # the job file, but a shop that reads it, or a person copying from it,
-    # gets the wrong laminate: on KB-6164-class FR4 (eps_r ~4.6) the patch
-    # lands ~25 MHz low (docs/fab_order.md, "Laminate").
+    # board's stackup into it. src/kicad_export.py declares one (Nan Ya
+    # NP-140F, eps_r 4.15, 2 layers, 1.6 mm, lead-free HASL), so it says so;
+    # a board written without a stackup gets KiCad's default FR4 and no
+    # finish. JLCPCB takes the order form, not the job file, but a shop that
+    # reads it, or a person copying from it, gets the wrong laminate: on
+    # KB-6164-class FR4 (eps_r ~4.6) the patch lands ~25 MHz low
+    # (docs/fab_order.md, "Laminate").
     job = os.path.join(gerber, NAME + "-job.gbrjob")
     if os.path.isfile(job):
         with open(job, encoding="utf-8") as f:
@@ -1225,9 +1227,11 @@ def main(argv=None):
             % (", ".join(dielectric) or "-", finish,
                spec.get("GeneralSpecs", {}).get("BoardThickness", 0)))
         if not any("NP-140F" in m for m in dielectric) or finish in (None, "None"):
-            log("  NOTE: the order itself must say NP-140F (eps_r 4.15) and a "
+            log("  NOTE: the job file does not name NP-140F (eps_r 4.15) and a "
                 "surface finish for the bare top copper: the board's stackup "
-                "does not, so this file cannot")
+                "does not declare them (write the board with "
+                "src/kicad_export.py, then fab/export_gerbers.ps1), and the "
+                "order itself must say them either way")
 
     if problems:
         log("")
