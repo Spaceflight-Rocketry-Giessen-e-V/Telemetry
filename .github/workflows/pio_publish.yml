@@ -3,64 +3,57 @@ on:
   workflow_dispatch:
     inputs:
       codec:
-        description: 'Update codec to version:'
+        description: 'DynamicPacketCodec version (stable X.Y.Z)'
         required: false
         type: string
       radio:
-        description: 'Update Radiomodul lib to version:'
+        description: 'Radiocrafts_RC17xxHP_RC232 version (stable X.Y.Z)'
         required: false
         type: string
 permissions:
   contents: write
-  
+
+concurrency:
+  group: pio-publish
+  cancel-in-progress: false
+
 jobs:
   publish:
+    if: ${{ inputs.codec != '' || inputs.radio != '' }}
     runs-on: ubuntu-latest
+    env:
+      CODEC_VERSION: ${{ inputs.codec }}
+      RADIO_VERSION: ${{ inputs.radio }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        
-      - name: get pio-cli
-        run: python3 -m pip install -U platformio
-        
-      - name: setup pio login
-        env: 
-            PLATFORMIO_AUTH_TOKEN: ${{ secrets.PLATFORMIO_AUTH_TOKEN }}
-        run: pio account show
-        
-      - name: Update and publish libraries
+
+      - name: Validate versions and update manifests
+        run: python3 .github/pio-workflows/publish.py
+
+      - name: Install PlatformIO Core
+        run: python3 -m pip install platformio==6.2.0
+
+      - name: Publish selected libraries
         env:
           PLATFORMIO_AUTH_TOKEN: ${{ secrets.PLATFORMIO_AUTH_TOKEN }}
-          CODEC_VERSION: ${{ inputs.codec }}
-          RADIO_VERSION: ${{ inputs.radio }}
         run: |
-          python3 publish.py
+          : "${PLATFORMIO_AUTH_TOKEN:?Set the PLATFORMIO_AUTH_TOKEN repository secret}"
           if [[ -n "$CODEC_VERSION" ]]; then
-            pio pkg publish libraries/DynamicPacketCodec --no-interactive
+            pio pkg publish libraries/DynamicPacketCodec --owner sprog-ev --no-interactive
           fi
-          
           if [[ -n "$RADIO_VERSION" ]]; then
-            pio pkg publish libraries/Radiocrafts_RC17xxHP_RC232 --no-interactive
+            pio pkg publish libraries/Radiocrafts_RC17xxHP_RC232 --owner sprog-ev --no-interactive
           fi
-      - name: Configure Git
+
+      - name: Commit and push published versions
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
-      - name: Stage library changes
-        run: |
-          git add libraries/DynamicPacketCodec/library.json
-          git add libraries/Radiocrafts_RC17xxHP_RC232/library.json
-
-      - name: Commit and push changes
-        run: |
-          if ! git diff --cached --quiet; then
-            git commit -m "Update PlatformIO library versions"
-            git push
-          else
+          git add -- libraries/DynamicPacketCodec/library.json libraries/Radiocrafts_RC17xxHP_RC232/library.json
+          if git diff --cached --quiet; then
             echo "No changes to commit"
+            exit 0
           fi
-
-          
-
-        
+          git commit -m "Update PlatformIO library versions"
+          git push origin "HEAD:$GITHUB_REF"
