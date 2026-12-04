@@ -1,6 +1,6 @@
 {
   "name": "DynamicPacketCodec",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Library for dynamically encoding and decoding data packets and handling the packet framing",
   "license": "CERN-OHL-S-2.0",
   "repository":

@@ -68,13 +68,13 @@ void Component::bitWriter(uint32_t dataBits, uint8_t* packet) const
 		if (bitsInByte >= tempRemainingSize)
 		{
 			packet[tempBytePosition] &= ((0xFF << bitsInByte) | (0xFF >> (tempRemainingSize + 8 - bitsInByte)));
-			packet[tempBytePosition] |= (dataBits & (0x000000FF >> (8 - tempRemainingSize))) << (bitsInByte - tempRemainingSize);
+			packet[tempBytePosition] |= (dataBits & ((uint32_t)0x000000FF >> (8 - tempRemainingSize))) << (bitsInByte - tempRemainingSize);
 			break;
 		}
 		else
 		{
 			packet[tempBytePosition] &= (0xFF << bitsInByte);
-			packet[tempBytePosition] |= (dataBits & ((0x000000FF >> tempBitPosition) << (tempRemainingSize - bitsInByte))) >> (tempRemainingSize - bitsInByte);
+			packet[tempBytePosition] |= (dataBits & (((uint32_t)0x000000FF >> tempBitPosition) << (tempRemainingSize - bitsInByte))) >> (tempRemainingSize - bitsInByte);
 			tempRemainingSize = tempRemainingSize - bitsInByte;
 			tempBytePosition = tempBytePosition + 1;
 			tempBitPosition = 0;
@@ -92,12 +92,12 @@ void Component::bitReader(uint32_t* dataBits, uint8_t* packet) const
 		uint8_t bitsInByte = 8 - tempBitPosition;
 		if (bitsInByte >= tempRemainingSize)
 		{
-			*dataBits |= ((packet[tempBytePosition] & ((0x000000FF >> (8 - tempRemainingSize)) << (bitsInByte - tempRemainingSize))) >> (bitsInByte - tempRemainingSize));
+			*dataBits |= (((uint32_t)packet[tempBytePosition] & (((uint32_t)0x000000FF >> (8 - tempRemainingSize)) << (bitsInByte - tempRemainingSize))) >> (bitsInByte - tempRemainingSize));
 			break;
 		}
 		else
 		{
-			*dataBits |= (packet[tempBytePosition] & (0x000000FF >> tempBitPosition)) << (tempRemainingSize - bitsInByte);
+			*dataBits |= ((uint32_t)packet[tempBytePosition] & ((uint32_t)0x000000FF >> tempBitPosition)) << (tempRemainingSize - bitsInByte);
 			tempRemainingSize = tempRemainingSize - bitsInByte;
 			tempBytePosition = tempBytePosition + 1;
 			tempBitPosition = 0;
