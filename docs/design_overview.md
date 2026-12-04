@@ -239,21 +239,23 @@ The firmware structure may be seen in the image below.
 In the setup function, pin declarations and starting conditions are established. The radio module is initialized, and the desired configurations are applied after a configuration reset. Additionally, the flight computer initializes the I2C connection to the other subsystems of the flight computer (such as sensorics) and the ground station initializes the UART connection to the ground station computer.
 
 In the loop function, radio commands (such as ping, toggle flight mode, toggle low power mode) are exchanged and data from the subsystems is collected and also exchanged. The available radio commands are listed in the [operations cheatsheet](operations_cheatsheet.md).
+
 ## Firmware File Structure
+
+This is the general file structure of both the [Groundstation](./../groundstation/firmware/) and [Onboard](./../onboard/firmware/) Firmwares. Its fundament is a typical [PlatformIO project](https://docs.platformio.org/en/).
 
 ```text
 firmware/
+├── platformio.ini
 ├── include/
 │   ├── header.h
 │   ├── i2c_connectivity.h
 │   └── utility.h
-├── platformio.ini
 └── src/
     ├── i2c_connectivity.cpp
     ├── main.cpp
     └── utility.cpp
 ```
-This is  the generell file strucutre of both the [Groundstaion-](/groundstation/firmware/) and [Onboard Systems](/onboard/firmware/). As its fundament it uses a generated [PlatformIO project](https://platformio.org/).
 
 | Folder/File | Usage |
 |---|---|
@@ -266,10 +268,14 @@ This is  the generell file strucutre of both the [Groundstaion-](/groundstation/
 | `i2c_connectivity.cpp` | Contains the source code for communication with the subsystems. Only found in the onboard firmware. |
 | `main.cpp` | Contains the `setup()` and `loop()` functions of the Arduino project. |
 | `utility.cpp` | Contains the source code for the helper functions declared in `utility.h`. |
+
 ## Onboard Firmware
+
 The [onboard firmware](/onboard/firmware/) handles the ground link between the groundstation and the rocket as well as the gathering of sensor data and orchestrating commands received by the groundstation to the other systems. In standby, it sends a packet every five seconds. In flight mode, it sends a packet each loop, targeting 10 packets per second.
 The [soruce code documentation](https://spaceflight-rocketry-giessen-e-v.github.io/Telemetry/onboard/group__onboard/) show the implementation fo the different functions.
+
 ### I2C Subsystems
+
 Setup tree for the I2C systems 
 ```text
 Telemtry
@@ -292,31 +298,37 @@ Telemtry
 - `subsystemsConnCheck()`
 - `subsystemsDataGet()`
 - `subsystemsLedUpdate()`
-### Downlink Time Surveillance
-Due to legal requirements, the downlink is limited to six minutes per hour. The firmware limits this in each flight mode. We do not limit the transmission time of the 169 MHz system due to the fact that commands are rarely sent and are critical for operations.
-### Flight/Telemetry Data Packets
-The packats data is seperated into to kinds (for more information read [here](/docs/packet_structure.md)). It is composed out of the FLight data, criticall data like hight, speed, accaleration, GNSS and Telemetry data for status and other informations.
 
-During standby every 2th packet is Telemetry and druing flight mode it is every 10th.
+### Downlink Time Surveillance
+
+Due to the local legal requirements in Germany, as detailed [before](#radio-frequencies), the 869 MHz downlink is limited to six minutes per running hour. This is considered in the firmware, which terminates the continous transmission during flight mode after the respective time and also considers the transmission during standby.
+
+For the 169 MHz system, the downlink is limited to 36 seconds per running hour. This i not limited by the firmware, since command are rarely sent and are critical for operations.
+
+### Flight/Telemetry Data Packets
+
+As detailed in the [packet structure documentation](./packet_structure.md), there are two kinds of packets: 
+- Flight data packets include critical data like height, speed, acceleration, and GNSS.
+- Telemetry data packets include the system state and less critical data.
+
+During standby, every 2nd packet is a telemetry data packet. During the continous 10 Hz transmission during fight mode, every 10th packet is a telemetry data packet.
 
 ### Loop Frequency Control
 
-We implemented a timing system to achieve our 10 Hz transmission rate. If the loop finishes in less than 100 ms, the firmware waits for the remaining time. One caveat is that if the loop takes too long, the firmware does not report or compensate for the delay, so we may not achieve 10 Hz.
+A dynamic timing system is implemented in `loopVariablesUpdate()` to ensure a maximum loop frequency and thus transmission rate of 10 Hz. If the loop finishes in less than 100 ms, as is to be expected, the firmware waits for the remaining time. One caveat is that if the loop takes too long, the firmware does not report or compensate for the delay, so 10 Hz may not be achieved.
 
 ## Groundstation Firmware
 
-> Informations will be added. See [#71](/../../issues/71)
-
-Limitations:
-- No dynamic detection of daughterboards
-
 ### Daughterboard Modularity
 
-No modularity yet, no dynamic module recognition.
+Up to four daughterboards can be connected to the groundstation motherboard. So far, the firmware is fixed to one 869 MHz and one 169 MHz module. In the future, a dynamic system including a dynamic module recognition might be implemented.
 
 ### Not Implemented Features
 
-D-Sub 9 from mission control, display, buttons.
+The groundstation hardware includes several features, which are not yet implemented in the firmware:
+- A D-Sub 9 connector for command coming from the mission control box.
+- An I2C port to connect an LCD display.
+- Eight ports for connecting buttons for manual commands.
 
 ## Data Budget \& Packet Structure
 
