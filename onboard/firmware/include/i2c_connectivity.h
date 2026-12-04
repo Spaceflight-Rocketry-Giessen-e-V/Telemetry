@@ -1,9 +1,14 @@
 #include "header.h"
 
 /**
+ * @defgroup onboardi2c I2C Connectivity
+ * @ingroup onboard
+ */
+
+/**
  * @brief
  *
- * @ingroup onboard
+ * @ingroup onboardi2c
  */
 class Subsystem
 {
@@ -35,7 +40,7 @@ private:
  *
  * @param subsystemsList
  * @param subsystemsCount
- * @ingroup onboard
+ * @ingroup onboardi2c
  */
 void subsystemsConnCheck(Subsystem **subsystemsList, uint8_t subsystemsCount);
 
@@ -44,7 +49,7 @@ void subsystemsConnCheck(Subsystem **subsystemsList, uint8_t subsystemsCount);
  *
  * @param subsystemsList
  * @param subsystemsCount
- * @ingroup onboard
+ * @ingroup onboardi2c
  */
 void subsystemsDataGet(Subsystem **subsystemsList, uint8_t subsystemsCount);
 
@@ -54,6 +59,6 @@ void subsystemsDataGet(Subsystem **subsystemsList, uint8_t subsystemsCount);
  * @param subsystemsList
  * @param subsystemsCount
  * @param lowPowerMode
- * @ingroup onboard
+ * @ingroup onboardi2c
  */
 void subsystemsLedUpdate(Subsystem **subsystemsList, uint8_t subsystemsCount, uint8_t lowPowerMode);

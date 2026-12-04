@@ -248,7 +248,7 @@ firmware/
 │   ├── i2c_connectivity.h
 │   └── utility.h
 ├── platformio.ini
-└──src/
+└── src/
     ├── i2c_connectivity.cpp
     ├── main.cpp
     └── utility.cpp
@@ -257,18 +257,18 @@ This is  the generell file strucutre of both the [Groundstaion-](/groundstation/
 
 | Folder/File | Usage |
 |---|---|
+| `platformio.ini` | The PlatformIO configuration file for selecting the board, uploading the firmware, and including the libraries. |
 | `include/` | Place where the header files are located. |
 | `header.h` | Includes the common headers for Arduino, I²C, and both firmware libraries. |
 | `i2c_connectivity.h` | Contains the class and function declarations for communication with the subsystems. Only found in the onboard firmware. |
 | `utility.h` | Contains the declarations for the helper functions and data types used in `main.cpp`. |
-| `platformio.ini` | The PlatformIO configuration file for selecting the board, uploading the firmware, and including the libraries. |
 | `src/` | Place where the source files are located. |
 | `i2c_connectivity.cpp` | Contains the source code for communication with the subsystems. Only found in the onboard firmware. |
 | `main.cpp` | Contains the `setup()` and `loop()` functions of the Arduino project. |
 | `utility.cpp` | Contains the source code for the helper functions declared in `utility.h`. |
 ## Onboard Firmware
 The [onboard firmware](/onboard/firmware/) handles the ground link between the groundstation and the rocket as well as the gathering of sensor data and orchestrating commands received by the groundstation to the other systems. In standby, it sends a packet every five seconds. In flight mode, it sends a packet each loop, targeting 10 packets per second.
-
+The [soruce code documentation](https://spaceflight-rocketry-giessen-e-v.github.io/Telemetry/onboard/group__onboard/) show the implementation fo the different functions.
 ### I2C Subsystems
 Setup tree for the I2C systems 
 ```text
@@ -277,19 +277,31 @@ Telemtry
 ├── Flightcontrol
 └── Sensoric
 ```
+#### Class: `Subsystem`
 
+- `Subsystem::Subsystem()`
+- `Subsystem::write()`
+- `Subsystem::connectionCheck()`
+- `Subsystem::dataGet()`
+- `Subsystem::ledUpdate()`
+- `Subsystem::statusGet()`
+- `Subsystem::bytesToFloat()`
 
+#### Functions
+
+- `subsystemsConnCheck()`
+- `subsystemsDataGet()`
+- `subsystemsLedUpdate()`
 ### Downlink Time Surveillance
-
-6 min in 60 mins
-
+Due to legal requirements, the downlink is limited to six minutes per hour. The firmware limits this in each flight mode. We do not limit the transmission time of the 169 MHz system due to the fact that commands are rarely sent and are critical for operations.
 ### Flight/Telemetry Data Packets
+The packats data is seperated into to kinds (for more information read [here](/docs/packet_structure.md)). It is composed out of the FLight data, criticall data like hight, speed, accaleration, GNSS and Telemetry data for status and other informations.
 
-Every 10th packet in flightmode is telemetry. Every 2nd packet in standby is telemetry.
+During standby every 2th packet is Telemetry and druing flight mode it is every 10th.
 
 ### Loop Frequency Control
 
-Dynamic Timer
+We implemented a timing system to achieve our 10 Hz transmission rate. If the loop finishes in less than 100 ms, the firmware waits for the remaining time. One caveat is that if the loop takes too long, the firmware does not report or compensate for the delay, so we may not achieve 10 Hz.
 
 ## Groundstation Firmware
 

@@ -5,6 +5,12 @@
  * @defgroup onboard Onboard Firmware
  * @brief Functions and data structures used by the onboard firmware.
  */
+
+/**
+ * @defgroup onboardutility Utility
+ * @ingroup onboard
+ */
+
 // LEDs states
 #define SETUPBEGIN 1
 #define SETUPRADIOMODULS 2
@@ -20,7 +26,7 @@ class dataStruct;
  * @brief Function to play a sound when the setup is completed.
  *
  * @param pinBuzzer
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 void buzzerSound(uint8_t pinBuzzer);
 
@@ -28,7 +34,7 @@ void buzzerSound(uint8_t pinBuzzer);
  * @brief Function to play a sound according to a error during setup.
  *
  * @param pinBuzzer
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 void buzzerSoundError(uint8_t pinBuzzer);
 
@@ -39,7 +45,7 @@ void buzzerSoundError(uint8_t pinBuzzer);
  * @param rc1701hp
  * @param pinLed
  * @param pinBuzzer
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 void radioModulesSetup(RC17xxHP_RC232 *rc1780hp, RC17xxHP_RC232 *rc1701hp, ledStruct *pinLed, uint8_t pinBuzzer); // Wenn Error: buzzerSoundError();
 // ledUpdate aufrufen: ledUpdate(4): radiomodul 1 funktioniert: D2 anschalten,
@@ -50,7 +56,7 @@ void radioModulesSetup(RC17xxHP_RC232 *rc1780hp, RC17xxHP_RC232 *rc1701hp, ledSt
  *
  * @param radioModule
  * @return uint8_t
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 void commandReceive(RC17xxHP_RC232 *radioModule, Packet *commandPacket); // Aufruf Packet Library Function, return 0
                                                      // wenn kein Command, sonst return command
@@ -69,7 +75,7 @@ void commandReceive(RC17xxHP_RC232 *radioModule, Packet *commandPacket); // Aufr
  * @param subsystemControl
  * @param pinArm
  * @param pinSleep
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 void commandExecute(uint8_t command, RC17xxHP_RC232 *radioModule, dataStruct *dataVariables, ledStruct *pinLed, uint8_t *flightMode, Subsystem **subsystemsList, uint8_t subsystemsCount, Subsystem *subsystemSens, Subsystem *subsystemControl, Packet *flightDataPacket, Packet *telemetryDataPacket, uint8_t pinArm, uint8_t pinSleep); //  Distribute Data To Subsystems etc..
                                                                                                                                                                                                                                                                                     //  Check for 0 (-> no command)
@@ -82,7 +88,7 @@ void commandExecute(uint8_t command, RC17xxHP_RC232 *radioModule, dataStruct *da
  * @param timeBetweenStandbyPackets
  * @param loopCount
  * @return uint8_t
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 uint8_t packetSendCheck(uint8_t *flightmode, uint8_t loopFrequency, uint8_t timeBetweenStandbyPackets, uint32_t loopCount);
 
@@ -93,7 +99,7 @@ uint8_t packetSendCheck(uint8_t *flightmode, uint8_t loopFrequency, uint8_t time
  * @param dataVariables
  * @param pinLed
  * @param packetIdentifier
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 void packetSend(RC17xxHP_RC232 *radioModule, uint8_t packetType, Packet *flightDataPacket, Packet *telemetryDataPacket);
 
@@ -101,7 +107,7 @@ void packetSend(RC17xxHP_RC232 *radioModule, uint8_t packetType, Packet *flightD
  * @brief Function to write to the onbaord flash. f
  *
  * @param dataVariables
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 void flashWrite(dataStruct *dataVariables);
 
@@ -112,7 +118,7 @@ void flashWrite(dataStruct *dataVariables);
  * @param loopStartTime
  * @param loopFrequency
  * @param pinLedLoop
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 void loopVariablesUpdate(uint32_t *loopCount, uint32_t *loopStartTime, uint8_t loopFrequency, uint8_t pinLedLoop);
 
@@ -121,14 +127,14 @@ void loopVariablesUpdate(uint32_t *loopCount, uint32_t *loopStartTime, uint8_t l
  *
  * @param state
  * @param pinLed
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 void ledUpdate(uint8_t state, ledStruct *pinLed); // Switch Case
 
 /**
  * @brief Class for all LEDs
  *
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 class ledStruct
 {
@@ -151,7 +157,7 @@ public:
 /**
  * @brief Class for the telemetry and flight data
  *
- * @ingroup onboard
+ * @ingroup onboardutility
  */
 class dataStruct // :)
 {

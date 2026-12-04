@@ -76,7 +76,10 @@ nav:
   - Home: index.md
   - Firmware:
       - Onboard:
-          - Functions: onboard/group__onboard.md
+          - Functions:
+              - Overview: onboard/group__onboard.md
+              - Utility: onboard/group__onboardutility.md
+              - I²C Connectivity: onboard/group__onboardi2c.md
           - Classes: onboard/annotated.md
           - Files: onboard/files.md
       - Groundstation:
