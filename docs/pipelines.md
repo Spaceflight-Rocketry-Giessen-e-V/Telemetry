@@ -39,9 +39,15 @@ To publish the library to the [PlatformIO Library Registry](https://registry.pla
 
 ## Images
 
-To reduce the overall size of the repository, images should be preprocessed properly.
+To reduce the overall size of the repository, images should be preprocessed properly:
+1) The image should be cropped appropriately with any image processing software to only include the necessary content.
+2) The `.png` or `.jpg` image should be converted to the `.webp` format with [this converter](https://cloudconvert.com/png-to-webp) to reduce the file size.
+3) In the converter, the resolution should be adjusted:
+   - For high-quality images in the main readme or for images to be used outside the repository, the larger side of the image should be set up to 2500 px.
+   - For general images in the documentation or in manuals, the larger side of the image should be set to 1000 px. Example for an image with W2000xH1500:
+   <p align="center"><img width = "600", src="./images/pipelines/webp_converter_1.webp" /></p>
+   <p align="center"><img width = "600", src="./images/pipelines/webp_converter_2.webp" /></p>
 
-A guideline will be developed in [#96](/../../issues/96) and updated here.
 
 ## pipelines\.md
 
