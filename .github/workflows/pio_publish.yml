@@ -3,11 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       codec:
-        description: 'DynamicPacketCodec version (stable X.Y.Z)'
+        description: >-
+          DynamicPacketCodec (current version: libraries/DynamicPacketCodec/library.json).
+          X.Y.Z: patch (Z) = bug fix, minor (Y) = compatible feature, major (X) = breaking change.
         required: false
         type: string
       radio:
-        description: 'Radiocrafts_RC17xxHP_RC232 version (stable X.Y.Z)'
+        description: >-
+          Radiocrafts_RC17xxHP_RC232 (current version: libraries/Radiocrafts_RC17xxHP_RC232/library.json).
+          X.Y.Z: patch (Z) = bug fix, minor (Y) = compatible feature, major (X) = breaking change.
         required: false
         type: string
 permissions:
