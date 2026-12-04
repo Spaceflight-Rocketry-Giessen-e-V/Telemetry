@@ -1,0 +1,143 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="group__onboardi2c" kind="group">
+    <compoundname>onboardi2c</compoundname>
+    <title>I2C Connectivity</title>
+    <innerclass refid="classSubsystem" prot="public">Subsystem</innerclass>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="group__onboardi2c_1ga6deef1afd4f5c7260f89686850f0436f" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void subsystemsConnCheck</definition>
+        <argsstring>(Subsystem **subsystemsList, uint8_t subsystemsCount)</argsstring>
+        <name>subsystemsConnCheck</name>
+        <param>
+          <type><ref refid="classSubsystem" kindref="compound">Subsystem</ref> **</type>
+          <declname>subsystemsList</declname>
+        </param>
+        <param>
+          <type>uint8_t</type>
+          <declname>subsystemsCount</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>subsystemsList</parametername>
+</parameternamelist>
+<parameterdescription>
+<para></para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>subsystemsCount</parametername>
+</parameternamelist>
+<parameterdescription>
+<para></para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="onboard/firmware/include/i2c_connectivity.h" line="45" column="6" bodyfile="onboard/firmware/src/i2c_connectivity.cpp" bodystart="100" bodyend="106" declfile="onboard/firmware/include/i2c_connectivity.h" declline="45" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="group__onboardi2c_1ga4989aa8fa220aae526eee4e396d86387" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void subsystemsDataGet</definition>
+        <argsstring>(Subsystem **subsystemsList, uint8_t subsystemsCount)</argsstring>
+        <name>subsystemsDataGet</name>
+        <param>
+          <type><ref refid="classSubsystem" kindref="compound">Subsystem</ref> **</type>
+          <declname>subsystemsList</declname>
+        </param>
+        <param>
+          <type>uint8_t</type>
+          <declname>subsystemsCount</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>subsystemsList</parametername>
+</parameternamelist>
+<parameterdescription>
+<para></para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>subsystemsCount</parametername>
+</parameternamelist>
+<parameterdescription>
+<para></para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="onboard/firmware/include/i2c_connectivity.h" line="54" column="6" bodyfile="onboard/firmware/src/i2c_connectivity.cpp" bodystart="108" bodyend="114" declfile="onboard/firmware/include/i2c_connectivity.h" declline="54" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="group__onboardi2c_1gaceb2a629f34fbbd7273612006ffe5835" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void subsystemsLedUpdate</definition>
+        <argsstring>(Subsystem **subsystemsList, uint8_t subsystemsCount, uint8_t lowPowerMode)</argsstring>
+        <name>subsystemsLedUpdate</name>
+        <param>
+          <type><ref refid="classSubsystem" kindref="compound">Subsystem</ref> **</type>
+          <declname>subsystemsList</declname>
+        </param>
+        <param>
+          <type>uint8_t</type>
+          <declname>subsystemsCount</declname>
+        </param>
+        <param>
+          <type>uint8_t</type>
+          <declname>lowPowerMode</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>subsystemsList</parametername>
+</parameternamelist>
+<parameterdescription>
+<para></para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>subsystemsCount</parametername>
+</parameternamelist>
+<parameterdescription>
+<para></para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>lowPowerMode</parametername>
+</parameternamelist>
+<parameterdescription>
+<para></para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="onboard/firmware/include/i2c_connectivity.h" line="64" column="6" bodyfile="onboard/firmware/src/i2c_connectivity.cpp" bodystart="116" bodyend="122" declfile="onboard/firmware/include/i2c_connectivity.h" declline="64" declcolumn="6"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>
