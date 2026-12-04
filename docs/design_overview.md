@@ -345,7 +345,9 @@ The encoding and decoding of packets according to our [packet structure](packet_
 
 # Antennas
 
-Previously, we only used dipole stick antennas ([Linx ANT-868-CW-HW-SMA](https://www.digikey.de/en/products/detail/te-connectivity-linx/ANT-868-CW-HW-SMA/5592340)) for our telemetry system. Currently, we develop own antennas to be able to adapt them to our specific needs. Our plan is to use a QFH antenna with an omnidirectional radiation pattern on the flight computer and a directional helical antenna on the ground side.
+Previously, we only used dipole stick antennas ([Linx ANT-868-CW-HW-SMA](https://www.digikey.de/en/products/detail/te-connectivity-linx/ANT-868-CW-HW-SMA/5592340)) for our telemetry system. Currently, we develop our own 869 MHz antennas to be able to adapt them to our specific needs. We will use a QFH antenna with an omnidirectional radiation pattern on the flight computer and a directional helical antenna for the ground station.
+
+Both the QFH and the helical antennas use Right-Hand Circular Polarization (RHCP) designs.
 
 Many resources on antennas can be found on [antenna-theory.com](https://www.antenna-theory.com/).
 
@@ -420,7 +422,7 @@ A male-to-male panel-mount sma connector connects the coaxial cable, the reflect
 
 ## Onboard 869 Mhz QFH Antenna
 
-An overview on QFH antennas can be found on [jcoppens.com](https://jcoppens.com/ant/qfh/index.en.php), as of 11/2026 only available on [archive.org](https://web.archive.org/web/20260402131610/https://jcoppens.com/ant/qfh/index.en.php).
+The onboard system includes a QFH antenna consisting of four helically wound wires. An overview on QFH antennas can be found on [jcoppens.com](https://jcoppens.com/ant/qfh/index.en.php), as of 11/2026 only available on [archive.org](https://web.archive.org/web/20260402131610/https://jcoppens.com/ant/qfh/index.en.php). We chose a QFH for our system, since it is quite small and lightweight, radiates in all directions, and does not require any groundplane.
 
 ### Geometric Design
 
@@ -434,11 +436,16 @@ We recommend using the QFH calculator from [jcoppens.com](https://jcoppens.com/a
 
 ### Mechanical Design
 
-> Informations will be added. See [#43](/../../issues/43) and [#61](/../../issues/61)
+The 3D printed mechanical structure holds the QFH in place and attaches to the [onboard electronics mounting structure](#onboard-electronics-mounting-structure). To allow for an easy assembly, it consists of multiple interlocking parts which are glued together.
 
-Information on connecting QFH antennas (balun): [jcoppens.com](https://jcoppens.com/ant/qfh/adapt.en.php)
+| ![Winding Help](./../onboard/antenna/images/qfh_antenna_render1.webp) | Real Picture or Explosion View (missing) | 
+|---|---|
+
+A QFH antenna cannot be connected directly to a coax cable / SMA connector. Instead, a balun has to be included. [jcoppens.com](https://jcoppens.com/ant/qfh/adapt.en.php), as of 11/2026 only available on [archive.org](https://web.archive.org/web/20260425010906/https://jcoppens.com/ant/qfh/adapt.en.php), provides a great overview of the possibilities. We included a four turn choke balun just below the top of the antenna.
 
 ### Simulations
+
+> Not implemented yet
 
 ---
 
