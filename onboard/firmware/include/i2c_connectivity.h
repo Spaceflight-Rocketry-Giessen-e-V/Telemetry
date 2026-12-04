@@ -1,8 +1,9 @@
 #include "header.h"
 
 /**
- * @brief Class to dynamically initialise different subsystems.
+ * @brief
  *
+ * @ingroup onboard
  */
 class Subsystem
 {
@@ -30,26 +31,29 @@ private:
 };
 
 /**
- * @brief Function to check if a system is connected.
+ * @brief
  *
  * @param subsystemsList
  * @param subsystemsCount
+ * @ingroup onboard
  */
 void subsystemsConnCheck(Subsystem **subsystemsList, uint8_t subsystemsCount);
 
 /**
- * @brief Function to request data from the Subsystems.
+ * @brief
  *
  * @param subsystemsList
  * @param subsystemsCount
+ * @ingroup onboard
  */
 void subsystemsDataGet(Subsystem **subsystemsList, uint8_t subsystemsCount);
 
 /**
- * @brief Function to update the sub systems LEDs.
+ * @brief
  *
  * @param subsystemsList
  * @param subsystemsCount
  * @param lowPowerMode
+ * @ingroup onboard
  */
 void subsystemsLedUpdate(Subsystem **subsystemsList, uint8_t subsystemsCount, uint8_t lowPowerMode);

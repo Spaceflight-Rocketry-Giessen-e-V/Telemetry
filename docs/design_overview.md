@@ -239,14 +239,45 @@ The firmware structure may be seen in the image below.
 In the setup function, pin declarations and starting conditions are established. The radio module is initialized, and the desired configurations are applied after a configuration reset. Additionally, the flight computer initializes the I2C connection to the other subsystems of the flight computer (such as sensorics) and the ground station initializes the UART connection to the ground station computer.
 
 In the loop function, radio commands (such as ping, toggle flight mode, toggle low power mode) are exchanged and data from the subsystems is collected and also exchanged. The available radio commands are listed in the [operations cheatsheet](operations_cheatsheet.md).
+## Firmware File Structure
 
+```text
+firmware/
+├── include/
+│   ├── header.h
+│   ├── i2c_connectivity.h
+│   └── utility.h
+├── platformio.ini
+└──src/
+    ├── i2c_connectivity.cpp
+    ├── main.cpp
+    └── utility.cpp
+```
+This is  the generell file strucutre of both the [Groundstaion-](/groundstation/firmware/) and [Onboard Systems](/onboard/firmware/). As its fundament it uses a generated [PlatformIO project](https://platformio.org/).
+
+| Folder/File | Usage |
+|---|---|
+| `include/` | Place where the header files are located. |
+| `header.h` | Includes the common headers for Arduino, I²C, and both firmware libraries. |
+| `i2c_connectivity.h` | Contains the class and function declarations for communication with the subsystems. Only found in the onboard firmware. |
+| `utility.h` | Contains the declarations for the helper functions and data types used in `main.cpp`. |
+| `platformio.ini` | The PlatformIO configuration file for selecting the board, uploading the firmware, and including the libraries. |
+| `src/` | Place where the source files are located. |
+| `i2c_connectivity.cpp` | Contains the source code for communication with the subsystems. Only found in the onboard firmware. |
+| `main.cpp` | Contains the `setup()` and `loop()` functions of the Arduino project. |
+| `utility.cpp` | Contains the source code for the helper functions declared in `utility.h`. |
 ## Onboard Firmware
-
-> Informations will be added. See [#71](/../../issues/71)
+The [onboard firmware](/onboard/firmware/) handles the ground link between the groundstation and the rocket as well as the gathering of sensor data and orchestrating commands received by the groundstation to the other systems. In standby, it sends a packet every five seconds. In flight mode, it sends a packet each loop, targeting 10 packets per second.
 
 ### I2C Subsystems
+Setup tree for the I2C systems 
+```text
+Telemtry
+├── Power
+├── Flightcontrol
+└── Sensoric
+```
 
-`i2c_connectivity.h` etc.
 
 ### Downlink Time Surveillance
 
