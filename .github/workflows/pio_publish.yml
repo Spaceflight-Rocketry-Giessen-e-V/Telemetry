@@ -5,15 +5,62 @@ on:
       codec:
         description: 'Update codec to version:'
         required: false
-        type: number
+        type: string
       radio:
         description: 'Update Radiomodul lib to version:'
         required: false
-        type: number
-
+        type: string
+permissions:
+  contents: write
+  
 jobs:
-  greet:
+  publish:
     runs-on: ubuntu-latest
     steps:
-    - name: Send greeting
-      run: echo "Hello ${{ inputs.name }}"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: get pio-cli
+        run: python3 -m pip install -U platformio
+        
+      - name: setup pio login
+        env: 
+            PLATFORMIO_AUTH_TOKEN: ${{ secrets.PLATFORMIO_AUTH_TOKEN }}
+        run: pio account show
+        
+      - name: Update and publish libraries
+        env:
+          PLATFORMIO_AUTH_TOKEN: ${{ secrets.PLATFORMIO_AUTH_TOKEN }}
+          CODEC_VERSION: ${{ inputs.codec }}
+          RADIO_VERSION: ${{ inputs.radio }}
+        run: |
+          python3 publish.py
+          if [[ -n "$CODEC_VERSION" ]]; then
+            pio pkg publish libraries/DynamicPacketCodec --no-interactive
+          fi
+          
+          if [[ -n "$RADIO_VERSION" ]]; then
+            pio pkg publish libraries/Radiocrafts_RC17xxHP_RC232 --no-interactive
+          fi
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          
+      - name: Stage library changes
+        run: |
+          git add libraries/DynamicPacketCodec/library.json
+          git add libraries/Radiocrafts_RC17xxHP_RC232/library.json
+
+      - name: Commit and push changes
+        run: |
+          if ! git diff --cached --quiet; then
+            git commit -m "Update PlatformIO library versions"
+            git push
+          else
+            echo "No changes to commit"
+          fi
+
+          
+
+        
