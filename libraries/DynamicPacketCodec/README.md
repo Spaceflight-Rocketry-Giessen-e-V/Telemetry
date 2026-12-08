@@ -57,7 +57,7 @@ uint8_t myVariable = 5;
 myPacket.addComponent(new uint8_t_component(&myVariable, 3, 0, 63));
 ```
 
-#### Encoding the Packet
+#### Encoding the packet
 
 The components will be encoded in the order of their priorities.
 
@@ -65,7 +65,7 @@ The components will be encoded in the order of their priorities.
 uint8_t *packetBufTX = myPacket.encode();
 ```
 
-#### Transmitting & receiving the Packet
+#### Transmitting & receiving the packet
 
 ```c
 // Transmitting
