@@ -27,7 +27,7 @@ Please always check that no custom third party symbols, footprints or 3D models 
 
 When updating a CAD model in Autodesk Fusion, the `.f3d`/`.f3z` file should be used as the starting point. 
 
-After the changes, the `.f3d`/`.f3z` file should be exported and placed in the `Original Design Files` folder. Also, every component should be exported separately as both `.stl` and `.step` files and both should be placed in the `Auxiliary Design Files` folder.
+After the changes, the `.f3d`/`.f3z` file should be exported and placed in the `Original Design Files` folder. Also, every component should be exported separately as `.step` files which should be placed in the `Auxiliary Design Files` folder.
 
 It should always be checked, if all renderings are still right even after the changes.
 
@@ -41,7 +41,7 @@ There are two possible publishing workflows:
 
 To publish an updated library, use the [Publish PlatformIO Libraries Action](https://github.com/Spaceflight-Rocketry-Giessen-e-V/Telemetry/actions/workflows/pio_publish.yml) and press the `Run Workflow` button. Change the version number of the updated library/libraries and press the `Run Workflow` button.
 
-<p align="center"><img width = "300", src="./images/pipelines/pio_publish_workflow.webp" /></p>
+<p align="center"><img width = "250", src="./images/pipelines/pio_publish_workflow.webp" /></p>
 
 ### 2) PlatformIO CLI (Not Recommended)
 
@@ -57,6 +57,7 @@ To reduce the overall size of the repository, images should be preprocessed prop
    - For general images in the documentation or in manuals, the larger side of the image should be set to 1000 px. Example for an image with W2000xH1500:
    <p align="center"><img width = "600", src="./images/pipelines/webp_converter_1.webp" /></p>
    <p align="center"><img width = "600", src="./images/pipelines/webp_converter_2.webp" /></p>
+
 
 ## pipelines\.md
 

@@ -18,9 +18,11 @@ Since our project includes multiple subsytems, which are developed more or less 
 - Onboard Electronics Mounting Structure
 - 869 MHz Groundstation Patch Antenna
 - 869 MHz Groundstation Helical Antenna Simulation Files
-- QFH Antenna CAD Tutorial
+- QFH Antenna Documentation: Desing Overview, CAD Tutorial, Assembly Manual
+- QFH Antenna Design Files
 - Dynamic Packet Codec Library
-- Firmware/Libraries Code Reference (GitHub Pages) incl. automatic deployment
+- Firmware/Libraries Code Reference (GitHub Pages)
+- Automatic workflows for GitHub Pages, KiCad exports, and PlatformIO library publishing
 - Pipelines documentation as an internal repository guide
 
 ### Changed
@@ -28,9 +30,11 @@ Since our project includes multiple subsytems, which are developed more or less 
 - Redefinition of packet structures
 - Major helical antenna rework with smaller design
 - Replotted figures in the helical antenna design guide
+- Substituted all 3rd party KiCad components
 
 ### Removed
 - Hard-coded Packet Codec Library
+- `.stl` files of CAD models (`.step` still available)
 
 ### Fixed
 - Several GUI issues
