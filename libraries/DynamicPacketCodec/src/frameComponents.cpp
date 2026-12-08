@@ -8,16 +8,14 @@ const_Component::const_Component(uint32_t value, uint8_t size, const uint8_t pri
 	this->value = (0xFFFFFFFF >> (32 - size)) & value;
 }
 
-void const_Component::encode(uint8_t* packet)
+void const_Component::encode()
 {
-	bitWriter(value, packet);
+	bitWriter(value);
 }
 
-uint8_t const_Component::decode(uint8_t* packet)
+uint8_t const_Component::decode()
 {
-	uint32_t dataBits = 0;
-	bitReader(&dataBits, packet);
-	bitReset(packet);
+	uint32_t dataBits = bitReader();
 
 	if (dataBits == value)
 	{
@@ -33,9 +31,9 @@ uint8_t const_Component::decode(uint8_t* packet)
 
 empty_Component::empty_Component(uint8_t size) : Component(size, 0) {}
 
-void empty_Component::encode(uint8_t* packet) {}
+void empty_Component::encode() {}
 
-uint8_t empty_Component::decode(uint8_t* packet)
+uint8_t empty_Component::decode()
 {
 	return 0;
 }
@@ -44,15 +42,16 @@ uint8_t empty_Component::decode(uint8_t* packet)
 
 parity_Component::parity_Component(const uint8_t priority) : Component(1, priority) {}
 
-void parity_Component::encode(uint8_t* packet)
+void parity_Component::encode()
 {
+	uint8_t* packetBuf = packetObj->getPacketBuf();
 	uint8_t parityBit = 0;
-	for (uint8_t bytePos = 0; bytePos < this->packet->getByteSize(); bytePos++)
+	for (uint8_t bytePos = 0; bytePos < this->packetObj->getByteSize(); bytePos++)
 	{
 		uint8_t count = 0;
 		for (uint8_t bitPos = 0; bitPos < 8; bitPos++)
 		{
-			if (packet[bytePos] & (1 << bitPos))
+			if (packetBuf[bytePos] & (1 << bitPos))
 			{
 				count++;
 			}
@@ -60,23 +59,24 @@ void parity_Component::encode(uint8_t* packet)
 		parityBit ^= (count % 2 != 0);
 	}
 
-	bitWriter(parityBit, packet);
+	bitWriter(parityBit);
 }
 
-uint8_t parity_Component::decode(uint8_t* packet)
+uint8_t parity_Component::decode()
 {
+	uint8_t* packetBuf = packetObj->getPacketBuf();
 	uint8_t count = 0;
-	for (uint8_t bytePos = 0; bytePos < this->packet->getByteSize(); bytePos++)
+	for (uint8_t bytePos = 0; bytePos < this->packetObj->getByteSize(); bytePos++)
 	{
 		for (uint8_t bitPos = 0; bitPos < 8; bitPos++)
 		{
-			if (packet[bytePos] & (1 << bitPos))
+			if (packetBuf[bytePos] & (1 << bitPos))
 			{
 				count++;
 			}
 		}
 	}
-	bitReset(packet);
+	bitReset();
 
 	return (count % 2);
 }
@@ -88,50 +88,38 @@ cobs_Component::cobs_Component(uint8_t markerByte, uint8_t size, const uint8_t p
 	this->markerByte = markerByte;
 }
 
-void cobs_Component::encode(uint8_t* packet)
+void cobs_Component::encode()
 {
+	uint8_t* packetBuf = packetObj->getPacketBuf();
 	uint8_t cobsByte = 0;
-	for (uint8_t bytePos = 1; bytePos < this->packet->getByteSize(); bytePos++)
+	for (uint8_t bytePos = 1; bytePos < this->packetObj->getByteSize(); bytePos++)
 	{
-		if (packet[bytePos] == markerByte)
+		if (packetBuf[bytePos] == markerByte)
 		{
-			packet[bytePos] = 0;
+			packetBuf[bytePos] = 0;
 			if (cobsByte == 0)
 			{
-				bitWriter(bytePos, packet);
+				bitWriter(bytePos);
 			}
 			else
 			{
-				packet[cobsByte] = bytePos;
+				packetBuf[cobsByte] = bytePos;
 			}
 			cobsByte = bytePos;
 		}
 	}
 }
 
-uint8_t cobs_Component::decode(uint8_t* packet)
+uint8_t cobs_Component::decode()
 {
+	uint8_t* packetBuf = packetObj->getPacketBuf();
 	uint32_t tmp1 = 0;
-	uint32_t tmp2 = 0;
-	bitReader(&tmp2, packet);
-	bitReset(packet);
-	while (tmp2 != 0x00)
+	uint32_t tmp2 = bitReader();
+	while ((tmp2 != 0x00) && (tmp2 < this->packetObj->getByteSize()))
 	{
-		if(tmp2 == tmp1) // Cyclic
-		{
-			return 1;
-		}
-		else if(tmp2 < tmp1) // Backwards
-		{
-			return 1;
-		}
-		else if(tmp2 >= this->packet->getByteSize()) // Out-of-range
-		{
-			return 1;
-		}
 		tmp1 = tmp2;
-		tmp2 = packet[tmp1];
-		packet[tmp1] = markerByte;
+		tmp2 = packetBuf[tmp1];
+		packetBuf[tmp1] = markerByte;
 	}
 	return 0;
 }

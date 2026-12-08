@@ -8,24 +8,21 @@ uint8_t_Component::uint8_t_Component(uint8_t* value, uint8_t size, const uint8_t
 	this->min = min;
 	this->max = max;
 	resolution = (max - min) / (pow(2, size) - 1);
-	resolution = resolution == 0 ? 1 : resolution; // Zero Resolution leads to error
 }
 
-void uint8_t_Component::encode(uint8_t* packet)
+void uint8_t_Component::encode()
 {
 	*value = *value < min ? min : *value;
 	*value = *value > max ? max : *value;
 
 	uint32_t dataBits = (uint32_t)((*value - min) / resolution);
 
-	bitWriter(dataBits, packet);
+	bitWriter(dataBits);
 }
 
-uint8_t uint8_t_Component::decode(uint8_t* packet)
+uint8_t uint8_t_Component::decode()
 {
-	uint32_t dataBits = 0;
-	bitReader(&dataBits, packet);
-	bitReset(packet);
+	uint32_t dataBits = bitReader();
 
 	*value = (uint8_t)dataBits * resolution + min;
 
@@ -42,21 +39,19 @@ float_Component::float_Component(float* value, uint8_t size, const float min, co
 	resolution = (max - min) / (pow(2, size) - 1);
 }
 
-void float_Component::encode(uint8_t* packet)
+void float_Component::encode()
 {
 	*value = *value < min ? min : *value;
 	*value = *value > max ? max : *value;
 
 	uint32_t dataBits = (uint32_t)((*value - min) / resolution);
 
-	bitWriter(dataBits, packet);
+	bitWriter(dataBits);
 }
 
-uint8_t float_Component::decode(uint8_t* packet)
+uint8_t float_Component::decode()
 {
-	uint32_t dataBits = 0;
-	bitReader(&dataBits, packet);
-	bitReset(packet);
+	uint32_t dataBits = bitReader();
 
 	*value = (float)dataBits * resolution + min;
 
@@ -70,7 +65,7 @@ char_Component::char_Component(uint8_t* value, const uint8_t priority) : Compone
 	this->value = value;
 }
 
-void char_Component::encode(uint8_t* packet)
+void char_Component::encode()
 {
 	uint32_t dataBits = 0;
 
@@ -83,14 +78,12 @@ void char_Component::encode(uint8_t* packet)
 		dataBits = *value - 'a' + 1;
 	}
 
-	bitWriter(dataBits, packet);
+	bitWriter(dataBits);
 }
 
-uint8_t char_Component::decode(uint8_t* packet)
+uint8_t char_Component::decode()
 {
-	uint32_t dataBits = 0;
-	bitReader(&dataBits, packet);
-	bitReset(packet);
+	uint32_t dataBits = bitReader();
 
 	if (dataBits > 0)
 	{

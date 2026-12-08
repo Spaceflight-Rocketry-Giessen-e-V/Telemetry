@@ -1,6 +1,6 @@
 # Dynamic Packet Codec Library
 
-A library for dynamically encoding and decoding data packets and handling the packet framing.
+A library for dynamically encoding and decoding telemetry data packets and handling the packet framing.
 
 &rarr; [Find this library in the PlatformIO Registry!](https://registry.platformio.org/libraries/sprog-ev/DynamicPacketCodec) &larr;
 
@@ -26,11 +26,19 @@ A library for dynamically encoding and decoding data packets and handling the pa
 - Easily customizable for different packet structures
 - Simple addition of new data and frame components
 
+**What's new in version 2?**
+
+- Packet object stores the component in an array instead of a vector, thereby removing an external dependency
+- Simplified packet object API, especially for setting the component structure and setting/getting the byte buffer
+- Adjusted component object API, thereby simplified addition of new components
+- Error handling for zero and too large component counts
+
 ## Limitations
 
 - Memory intensive when using many components
-- Not completely dynamic: the packet size has to be known in advance for certain frame components like COBS
+- Not completely dynamic yet: the packet size has to be known in advance for certain frame components like COBS
 - No detailed error handling is implemented so far
+- Size limitations: the packet is currently limited to max. 255 bits (~32 bytes) in total as well as to max. 255 components with max. 32 bits per components.
 
 ## Examples
 
@@ -46,23 +54,46 @@ Check our own [installation guide](https://github.com/Spaceflight-Rocketry-Giess
 
 #### Initializing a packet object
 
-```c
-Packet myPacket;
-```
+During the packet object initialisation, the components are added.
 
-#### Adding an `uint8_t` component
+Packet with one `uint8_t` component:
 
 ```c
 uint8_t myVariable = 5;
-myPacket.addComponent(new uint8_t_component(&myVariable, 3, 0, 63));
+Packet myPacket(new uint8_t_component(&myVariable, 3, 0, 63));
 ```
 
-#### Encoding the Packet
+Packet with multiple components:
+```c
+Packet myPacket(
+	new uint8_t_component(&myVar1, 3, 0, 63),
+	new uint8_t_component(&myVar2, 4, 127, 255),
+	new float_component(&myVar3, 6, 0, 5)
+);
+```
+
+#### Allocating the byte buffer
+
+There are two options for allocating a byte buffer:
+
+**1) Automatic allocation**
+```c
+uint8_t* packetBuffer = myPacket.getPacketBuf();
+```
+
+**2) Manual allocation**
+Manual allocation can be used for example, when two packet objects share the same byte buffer.
+```c
+uint8_t* packetBuffer = new uint8_t[myPacket.getByteSize()];
+myPacket.setPacketBuf(packetBuffer);
+```
+
+#### Encoding the packet
 
 The components will be encoded in the order of their priorities.
 
 ```c
-uint8_t *packetBufTX = myPacket.encode();
+myPacket.encode();
 ```
 
 #### Transmitting & receiving the Packet
@@ -71,14 +102,13 @@ uint8_t *packetBufTX = myPacket.encode();
 // Transmitting
 for (uint8_t i = 0; i < myPacket.getByteSize(); i++)
 {
-	Serial.write(packetBufTX[i]);
+	Serial.write(packetBufferTX[i]);
 }
 
 // Receiving
-uint8_t packetBufRX[myPacket.getByteSize()] = {0};
 for (uint8_t i = 0; i < myPacket.getByteSize(); i++)
 {
-	packetBufRX[i] = Serial.read();
+	packetBufferRX[i] = Serial.read();
 }
 ```
 
@@ -87,17 +117,31 @@ for (uint8_t i = 0; i < myPacket.getByteSize(); i++)
 The components will be decoded in the opposite order of their priorities. The according variables will be updated automatically.
 
 ```c
-myPacket.decode(PacketBufRX);
+myPacket.decode();
 ```
 
 ### Component Priorities
+
+#### Overview
+
+The order, in which components appear in the encoded byte buffer, is determined only by the order during the initialisation of the packet object. In the following example, the encoded value of `myVar1` appears before the encoded value of `myVar2`.
+```c
+Packet myPacket(
+	new uint8_t_component(&myVar1, 4, 0, 255),
+	new uint8_t_component(&myVar2, 4, 0, 255)
+);
+```
+
+The chronolocial order, in which the components are encoded, is determined by the component priorities with components with lower priorities being encoded first. When two components have the same priority, the chronolocial order depends on the order during the packet initialisation (see above). The chronolical order is especially important for framing components: a parity bit has to be set after all data bits are already encoded.
+
+#### Default priorities
 
 All components possess default priorities. They can be altered if necessary. Components with other priorities can be easily implemented.
 
 - `0`-`126`: Range for custom priorities
 - `0`: All data components, constant and empty frame components
 - `1`: Parity bit
-- `127`: COBS, should be the last alteration before transmittion
+- `127`: Consistent Overhead Byte Stuffing (COBS), should be the last alteration before transmittion
 - `255`: Custom priority for components which should not be altered by frame components. Examples:
     - Unique End Byte
     - Components which get appended during receiving (for example RSSI indication)
@@ -172,7 +216,7 @@ See the [Packet Structure Documentation](/docs/packet_structure.md) for a more d
 
 ### Creating Custom Components
 
-Please see the definitions of the already implemented components as examples.
+The following guide only covers the default component structure. Please see the definitions of the already implemented components as additional examples.
 
 The declarations of custom components should be included in the `dataComponents.h` or `frameComponents.h` files. The definitions should be included in the `dataComponents.cpp` or `frameComponents.cpp` files.
 
@@ -182,12 +226,12 @@ class myComponent : public Component
 {
 public:
 	myComponent(const uint8_t priority = 0);
-	void encode(uint8_t* packet) override;
-	uint8_t decode(uint8_t* packet) override;
+	void encode() override;
+	uint8_t decode() override;
 protected:
 };
 ```
-`myComponent` is the name of the new component. In the constructor, all necessary variables can be passed as parameters. Under `protected`, any custom variables can be declared. The `encode()` and `decode` declarations should not be altered.
+`myComponent` is the name of the new component. In the constructor, all necessary variables can be passed as parameters. Under `protected`, any custom variables can be declared. The `encode()` and `decode()` declarations should not be altered.
 
 #### (2) Definition of the constructor:
 ```c
@@ -198,28 +242,27 @@ The `size` parameter of the `Component` constructor has to be set with a paramet
 
 #### (3) Definition of the `encode()` function:
 ```c
-void myComponent::encode(uint8_t* packet)
+void myComponent::encode()
 {
-	uint32_t dataBits = ;
+	uint32_t dataBits = ...;
 
-	bitWriter(dataBits, packet);
+	bitWriter(dataBits);
 }
 ```
 The `dataBits` variable has to be set according to the desired encoding scheme.
 
 #### (4) Definition of the `decode()` function:
 ```c
-uint8_t myComponent::decode(uint8_t* packet)
+uint8_t myComponent::decode()
 {
-	uint32_t dataBits = 0;
-	bitReader(&dataBits, packet);
-	bitReset(packet);
+	uint32_t dataBits = bitReader();
 
 	return 0;
 }
 ```
 With the extracted `dataBits`, any operation can be done (for example the linked variable can be updated). In case of the decoding scheme failing (for example failed parity check), a nonzero value should be returned.
-The `bitReset()` function sets the corresponding bits in the buffer to `0` and can be omitted if needed.
+
+If the byte buffer should not be set to zero at the according position of the component, `bitReader(false)` should be used.
 
 ## Contributing
 

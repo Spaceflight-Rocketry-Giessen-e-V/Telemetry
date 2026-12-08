@@ -10,12 +10,6 @@
   },
   "homepage": "https://www.spaceflight-rocketry-giessen.de/",
   "headers": "DynamicPacketCodec.h",
-  "dependencies" : [
-    { "name": "ArduinoSTL", 
-      "owner": "mike-matera", 
-      "version" : "^1.3.3"
-    }
-  ],
   "examples":
   [
     {

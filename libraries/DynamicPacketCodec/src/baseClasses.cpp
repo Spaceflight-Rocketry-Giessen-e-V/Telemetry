@@ -1,9 +1,6 @@
 #include "baseClasses.h"
 
-Packet::Packet()
-{
-	bitSize = 0;
-}
+// Packet Class
 
 uint8_t Packet::getBitSize() const
 {
@@ -15,32 +12,19 @@ uint8_t Packet::getByteSize() const
 	return (bitSize - 1) / 8 + 1;
 }
 
-void Packet::addComponent(Component* newComponent)
+void Packet::encode() const
 {
-	uint8_t i;
-	for (i = 0; (i < components.size()) && (components[i]->priority <= newComponent->priority); i++);
-
-	components.insert(components.begin() + i, newComponent);
-	components[i]->packet = this;
-	components[i]->bitPosition = bitSize;
-	bitSize = bitSize + components[i]->size;
-}
-
-uint8_t* Packet::encode()
-{
-	uint8_t* packet = (uint8_t*)calloc(getByteSize(), 1);
-	for (uint8_t i = 0; i < components.size(); i++)
+	for (uint8_t i = 0; i < componentCount; i++)
 	{
-		components[i]->encode(packet);
+		componentArr[i]->encode();
 	}
-	return packet;
 }
 
-uint8_t Packet::decode(uint8_t* packet)
+uint8_t Packet::decode() const
 {
-	for (uint8_t i = components.size(); i > 0; i--)
+	for (uint8_t i = componentCount; i > 0; i--)
 	{
-		if (components[i - 1]->decode(packet) != 0)
+		if (componentArr[i - 1]->decode() != 0)
 		{
 			return 1; // Error (parity, cobs, ...)
 		}
@@ -48,64 +32,96 @@ uint8_t Packet::decode(uint8_t* packet)
 	return 0;
 }
 
-// BASE COMPONENT //
+void Packet::setPacketBuf(uint8_t* packetBuf)
+{
+	this->packetBuf = packetBuf;
+}
+
+uint8_t* Packet::getPacketBuf()
+{
+	if (packetBuf != nullptr)
+	{
+		return packetBuf;
+	}
+	else
+	{
+		packetBuf = new uint8_t[getByteSize()];
+		packetBuf[0] = 1;
+		return packetBuf;
+	}
+}
+
+// Component Class
 
 Component::Component(uint8_t size, const uint8_t priority)
 {
+	// Permanent initialisations
 	this->size = size;
 	this->priority = priority;
+
+	// Temporary initialisations
+	this->bitPosition = 0;
+	this->packetObj = nullptr;
 }
 
-void Component::bitWriter(uint32_t dataBits, uint8_t* packet) const
+void Component::bitWriter(uint32_t dataBits) const
 {
 	dataBits = dataBits & (0xFFFFFFFF >> (32 - size));
+	uint8_t* packetBuf = packetObj->getPacketBuf();
 	uint8_t tempRemainingSize = size;
-	uint8_t tempBytePosition = bitPosition / 8;
 	uint8_t tempBitPosition = bitPosition % 8;
+	uint8_t tempBytePosition = bitPosition / 8;
 	while (true)
 	{
 		uint8_t bitsInByte = 8 - tempBitPosition;
 		if (bitsInByte >= tempRemainingSize)
 		{
-			packet[tempBytePosition] &= ((0xFF << bitsInByte) | (0xFF >> (tempRemainingSize + 8 - bitsInByte)));
-			packet[tempBytePosition] |= (dataBits & ((uint32_t)0x000000FF >> (8 - tempRemainingSize))) << (bitsInByte - tempRemainingSize);
+			packetBuf[tempBytePosition] &= ((0xFF << bitsInByte) | (0xFF >> (tempRemainingSize + 8 - bitsInByte)));
+			packetBuf[tempBytePosition] |= (dataBits & ((uint32_t)0x000000FF >> (8 - tempRemainingSize))) << (bitsInByte - tempRemainingSize);
 			break;
 		}
 		else
 		{
-			packet[tempBytePosition] &= (0xFF << bitsInByte);
-			packet[tempBytePosition] |= (dataBits & (((uint32_t)0x000000FF >> tempBitPosition) << (tempRemainingSize - bitsInByte))) >> (tempRemainingSize - bitsInByte);
+			packetBuf[tempBytePosition] &= (0xFF << bitsInByte);
+			packetBuf[tempBytePosition] |= (dataBits & (((uint32_t)0x000000FF >> tempBitPosition) << (tempRemainingSize - bitsInByte))) >> (tempRemainingSize - bitsInByte);
 			tempRemainingSize = tempRemainingSize - bitsInByte;
-			tempBytePosition = tempBytePosition + 1;
 			tempBitPosition = 0;
+			tempBytePosition = tempBytePosition + 1;
 		}
 	}
 }
 
-void Component::bitReader(uint32_t* dataBits, uint8_t* packet) const
+uint32_t Component::bitReader(bool reset) const
 {
+	uint32_t dataBits = 0;
+	uint8_t* packetBuf = packetObj->getPacketBuf();
 	uint8_t tempRemainingSize = size;
-	uint8_t tempBytePosition = bitPosition / 8;
 	uint8_t tempBitPosition = bitPosition % 8;
+	uint8_t tempBytePosition = bitPosition / 8;
 	while (true)
 	{
 		uint8_t bitsInByte = 8 - tempBitPosition;
 		if (bitsInByte >= tempRemainingSize)
 		{
-			*dataBits |= (((uint32_t)packet[tempBytePosition] & (((uint32_t)0x000000FF >> (8 - tempRemainingSize)) << (bitsInByte - tempRemainingSize))) >> (bitsInByte - tempRemainingSize));
+			dataBits |= (((uint32_t)packetBuf[tempBytePosition] & (((uint32_t)0x000000FF >> (8 - tempRemainingSize)) << (bitsInByte - tempRemainingSize))) >> (bitsInByte - tempRemainingSize));
 			break;
 		}
 		else
 		{
-			*dataBits |= ((uint32_t)packet[tempBytePosition] & ((uint32_t)0x000000FF >> tempBitPosition)) << (tempRemainingSize - bitsInByte);
+			dataBits |= ((uint32_t)packetBuf[tempBytePosition] & ((uint32_t)0x000000FF >> tempBitPosition)) << (tempRemainingSize - bitsInByte);
 			tempRemainingSize = tempRemainingSize - bitsInByte;
-			tempBytePosition = tempBytePosition + 1;
 			tempBitPosition = 0;
+			tempBytePosition = tempBytePosition + 1;
 		}
 	}
+	if (reset)
+	{
+		bitReset();
+	}
+	return dataBits;
 }
 
-void Component::bitReset(uint8_t* packet) const
+void Component::bitReset() const
 {
-	bitWriter(0x00000000, packet);
+	bitWriter(0x00000000);
 }
