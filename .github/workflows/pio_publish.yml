@@ -1,19 +1,21 @@
-name: PIO Publish
+name: Publish PlatformIO Libraries
 on:
   workflow_dispatch:
     inputs:
-      codec:
+      DynamicPacketCodec_Version:
         description: >-
-          DynamicPacketCodec (current version: libraries/DynamicPacketCodec/library.json).
-          X.Y.Z: patch (Z) = bug fix, minor (Y) = compatible feature, major (X) = breaking change.
-          Leave empty if this library has no changes.
+          DynamicPacketCodec Library:
+          MAJOR.MINOR.PATCH: 
+          MAJOR = incompatible API changes, MINOR = backward compatible functionality, PATCH = backward compatible bug fixes. 
+          Leave unchanged if this library has no changes.
         required: false
         type: string
-      radio:
+      Radiocrafts_RC17xxHP_RC232_Version:
         description: >-
-          Radiocrafts_RC17xxHP_RC232 (current version: libraries/Radiocrafts_RC17xxHP_RC232/library.json).
-          X.Y.Z: patch (Z) = bug fix, minor (Y) = compatible feature, major (X) = breaking change.
-          Leave empty if this library has no changes.
+          Radiocrafts_RC17xxHP_RC232 Library:
+          MAJOR.MINOR.PATCH: 
+          MAJOR = incompatible API changes, MINOR = backward compatible functionality, PATCH = backward compatible bug fixes. 
+          Leave unchanged if this library has no changes.
         required: false
         type: string
 permissions:
@@ -25,41 +27,58 @@ concurrency:
 
 jobs:
   publish:
-    if: ${{ inputs.codec != '' || inputs.radio != '' }}
+    if: ${{ inputs.DynamicPacketCodec_Version != '' || inputs.Radiocrafts_RC17xxHP_RC232_Version != '' }}
     runs-on: ubuntu-latest
     env:
-      CODEC_VERSION: ${{ inputs.codec }}
-      RADIO_VERSION: ${{ inputs.radio }}
+      DYNAMICPACKETCODEC_VERSION: ${{ inputs.DynamicPacketCodec_Version }}
+      RADIOCRAFTS_RC17XXHP_RC232_VERSION: ${{ inputs.Radiocrafts_RC17xxHP_RC232_Version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.WORKFLOW_TOKEN }}
 
-      - name: Validate versions and update manifests
-        run: python3 .github/pio-workflows/publish.py
+      - name: Validate versions and update library.json files
+        run: python3 .github/pio-workflows/update_library_json.py
 
       - name: Install PlatformIO Core
         run: python3 -m pip install platformio==6.2.0
 
-      - name: Publish selected libraries
+      - name: Publish DynamicPacketCodec library
+        continue-on-error: true
         env:
           PLATFORMIO_AUTH_TOKEN: ${{ secrets.PIO_TOKEN }}
         run: |
           : "${PLATFORMIO_AUTH_TOKEN:?Set the PLATFORMIO_AUTH_TOKEN repository secret}"
-          if [[ -n "$CODEC_VERSION" ]]; then
+          if [[ -n "$DYNAMICPACKETCODEC_VERSION" ]]; then
             pio pkg publish libraries/DynamicPacketCodec --owner sprog-ev --no-interactive
           fi
-          if [[ -n "$RADIO_VERSION" ]]; then
+
+      - name: Publish Radiocrafts_RC17xxHP_RC232 library
+        continue-on-error: true
+        env:
+          PLATFORMIO_AUTH_TOKEN: ${{ secrets.PIO_TOKEN }}
+        run: |
+          : "${PLATFORMIO_AUTH_TOKEN:?Set the PLATFORMIO_AUTH_TOKEN repository secret}"
+          if [[ -n "$RADIOCRAFTS_RC17XXHP_RC232_VERSION" ]]; then
             pio pkg publish libraries/Radiocrafts_RC17xxHP_RC232 --owner sprog-ev --no-interactive
           fi
+
+      - name: Extract versions and update actions
+        run: |
+          VERSION=$(jq -r '.version' libraries/DynamicPacketCodec/library.json)
+          yq -i ".on.workflow_dispatch.inputs.DynamicPacketCodec_Version.default = \"$VERSION\"" .github/workflows/pio_publish.yml
+          VERSION=$(jq -r '.version' libraries/Radiocrafts_RC17xxHP_RC232/library.json)
+          yq -i ".on.workflow_dispatch.inputs.Radiocrafts_RC17xxHP_RC232_Version.default = \"$VERSION\"" .github/workflows/pio_publish.yml
 
       - name: Commit and push published versions
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- libraries/DynamicPacketCodec/library.json libraries/Radiocrafts_RC17xxHP_RC232/library.json
+          git add --all
           if git diff --cached --quiet; then
             echo "No changes to commit"
             exit 0
           fi
-          git commit -m "Update PlatformIO library versions"
+          git commit -m "Publish PlatformIO Libraries"
           git push origin "HEAD:$GITHUB_REF"
