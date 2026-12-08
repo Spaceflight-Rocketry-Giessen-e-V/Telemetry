@@ -33,9 +33,19 @@ It should always be checked, if all renderings are still right even after the ch
 
 ## Firmware Libraries
 
-When one of the libraries is updated, the version number in the `library.json` file has to be incremented. This project adheres to Semantic Versioning with MAJOR.MINOR.PATCH as the version number. Please see the [Semantic Versioning v2.0.0 Specification](https://semver.org/spec/v2.0.0.html) for details.
+Updated libraries have to be manually published to the [PlatformIO Library Registry](https://registry.platformio.org/). In general, the libraries of this project adhere to Semantic Versioning with MAJOR.MINOR.PATCH as the version number. Please see the [Semantic Versioning v2.0.0 Specification](https://semver.org/spec/v2.0.0.html) for details. 
 
-To publish the library to the [PlatformIO Library Registry](https://registry.platformio.org/), the PlatformIO Core CLI tool has to be used. First, open only the library folder in VS Code. Then, click the PlatformIO Icon in the side bar and go to `Miscellaneous` &rarr; `PlatformIO Core CLI`. Use `pio account login` to log in to the PlatformIO account and then use `pio pkg publish` to publish the new library version.
+There are two possible publishing workflows:
+
+### 1) GitHub Action (Recommended)
+
+To publish an updated library, use the [Publish PlatformIO Libraries Action](https://github.com/Spaceflight-Rocketry-Giessen-e-V/Telemetry/actions/workflows/pio_publish.yml) and press the `Run Workflow` button. Change the version number of the updated library/libraries and press the `Run Workflow` button.
+
+<p align="center"><img width = "250", src="./images/pipelines/pio_publish_workflow.webp" /></p>
+
+### 2) PlatformIO CLI (Not Recommended)
+
+When one of the libraries is updated, the version number in the `library.json` file has to be incremented manually. To publish the library to the PlatformIO Library Registry, the PlatformIO Core CLI tool has to be used. First, open only the library folder in VS Code. Then, click the PlatformIO Icon in the side bar and go to `Miscellaneous` &rarr; `PlatformIO Core CLI`. Use `pio account login` to log in to the SPROG e.V. PlatformIO account and then use `pio pkg publish` to publish the new library version.
 
 ## Images
 

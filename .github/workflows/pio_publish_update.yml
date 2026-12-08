@@ -1,5 +1,4 @@
-name: update latest version
-
+name: Update PIO Publish Action
 on:
   push:
     branches:
@@ -7,10 +6,11 @@ on:
     paths:
       - "libraries/DynamicPacketCodec/library.json"
       - "libraries/Radiocrafts_RC17xxHP_RC232/library.json"
-
 permissions:
   contents: write
-
+concurrency:
+  group: pio-publish
+  cancel-in-progress: false
 jobs:
   sync-value:
     runs-on: ubuntu-latest
@@ -19,14 +19,12 @@ jobs:
         uses: actions/checkout@v4
         with: 
             token: ${{ secrets.WORKFLOW_TOKEN }}
-
       - name: Extract versions and update actions
         run: |
           VERSION=$(jq -r '.version' libraries/DynamicPacketCodec/library.json)
           yq -i ".on.workflow_dispatch.inputs.DynamicPacketCodec_Version.default = \"$VERSION\"" .github/workflows/pio_publish.yml
           VERSION=$(jq -r '.version' libraries/Radiocrafts_RC17xxHP_RC232/library.json)
           yq -i ".on.workflow_dispatch.inputs.Radiocrafts_RC17xxHP_RC232_Version.default = \"$VERSION\"" .github/workflows/pio_publish.yml
-
       - name: Commit and push updated workflow
         run: |
           git config user.name "github-actions[bot]"
