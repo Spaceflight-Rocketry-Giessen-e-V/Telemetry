@@ -41,7 +41,7 @@ There are two possible publishing workflows:
 
 To publish an updated library, use the [Publish PlatformIO Libraries Action](https://github.com/Spaceflight-Rocketry-Giessen-e-V/Telemetry/actions/workflows/pio_publish.yml) and press the `Run Workflow` button. Change the version number of the updated library/libraries and press the `Run Workflow` button.
 
-<p align="center"><img width = "250", src="./images/pipelines/pio_publish_workflow.webp" /></p>
+<p align="center"><img width = "300", src="./images/pipelines/pio_publish_workflow.webp" /></p>
 
 ### 2) PlatformIO CLI (Not Recommended)
 
@@ -57,7 +57,6 @@ To reduce the overall size of the repository, images should be preprocessed prop
    - For general images in the documentation or in manuals, the larger side of the image should be set to 1000 px. Example for an image with W2000xH1500:
    <p align="center"><img width = "600", src="./images/pipelines/webp_converter_1.webp" /></p>
    <p align="center"><img width = "600", src="./images/pipelines/webp_converter_2.webp" /></p>
-
 
 ## pipelines\.md
 
