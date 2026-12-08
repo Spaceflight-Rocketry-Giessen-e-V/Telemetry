@@ -3,24 +3,26 @@
   "version": "1.0.2",
   "description": "Library for configuring and using Radiocrafts RC17xxHP-RC232 radio modules",
   "license": "CERN-OHL-S-2.0",
-  "repository":
-  {
+  "repository": {
     "type": "git",
     "url": "https://www.github.com/Spaceflight-Rocketry-Giessen-e-V/Telemetry"
   },
   "homepage": "https://www.spaceflight-rocketry-giessen.de/",
   "headers": "Radiocrafts_RC17xxHP_RC232.h",
-  "examples":
-  [
+  "examples": [
     {
       "name": "Initialization",
       "base": "examples",
-      "files": ["initialization.cpp"]
+      "files": [
+        "initialization.cpp"
+      ]
     },
     {
       "name": "Sending",
       "base": "examples",
-      "files": ["sending.cpp"]
+      "files": [
+        "sending.cpp"
+      ]
     }
   ]
 }
