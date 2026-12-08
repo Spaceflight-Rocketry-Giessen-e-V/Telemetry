@@ -42,7 +42,7 @@ jobs:
 
       - name: Publish selected libraries
         env:
-          PLATFORMIO_AUTH_TOKEN: ${{ secrets.PLATFORMIO_AUTH_TOKEN }}
+          PLATFORMIO_AUTH_TOKEN: ${{ secrets.PIO_TOKEN }}
         run: |
           : "${PLATFORMIO_AUTH_TOKEN:?Set the PLATFORMIO_AUTH_TOKEN repository secret}"
           if [[ -n "$CODEC_VERSION" ]]; then
