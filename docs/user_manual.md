@@ -18,6 +18,11 @@ Please see the [Operation Advices](#operation-advices) before using the system!
     - [Simulations](#simulations)
     - [Measurements](#measurements)
     - [Impedance Matching](#impedance-matching)
+- [GUI](#gui)
+    - [Starting the program](#starting-the-program)
+    - [Connecting](#connecting)
+    - [Sending a command](#sending-a-command)
+    - [Settings](#settings)
 - [Operation Advices](#operation-advices)
     - [Powering The System](#powering-the-system)
     - [Serial Communication](#serial-communication)
@@ -242,7 +247,46 @@ There are many articles and videos explaining the impedance matching concept. [T
 
 # GUI
 
-> Missing, see [#102](/../../issues/102)
+The ground station GUI in [groundstation/gui](../groundstation/gui/) displays the received telemetry and sends commands to the system. Only the parts that are not self-explanatory are described here.
+
+## Starting the program
+
+Python 3.12 and the driver for the USB adapter (see [Serial Communication](#serial-communication)) have to be installed. Plug in the adapter and double click `run.bat` in the folder `groundstation/gui`. The program is closed with the Escape key.
+
+The map needs an internet connection to load new tiles.
+
+## Connecting
+
+<p align="center"><img src="images/user_manual/gui_connect_and_send.png" /></p>
+
+1. Choose the COM port of the adapter. The list is only read when the program starts.
+2. Keep the baud rate at 115200
+3. Press "Start". If the status does not change to "Monitor started on COMx", the port is probably used by another program like Coolterm.
+
+> **Warning:** The GUI does not support the output format of the current ground station firmware yet, the displays are not updated. The values shown after the start (e.g. a full battery with 8.40 V and an RSSI of -75 dBm) are placeholders, not measurements. Until then, the data can be read with a serial monitor, see [Serial Communication](#serial-communication).
+
+## Sending a command
+
+4. Press the button of the command. The character in brackets is the character that is sent, see the [Operations Cheatsheet](./operations_cheatsheet.md).
+5. Check the selected command and press "Send" or "Abort". Nothing is sent before.
+6. The status line shows "sent ..." or "not connected". "sent" does not confirm that the onboard system received or executed the command.
+
+> **Warning:** Some default buttons do not match the firmware yet. Always check the character in brackets, not the label:
+> - "50m (a)" arms and "100m (b)" dearms the system, "150m (c)" and "200m (d)" have no function
+> - "ARM (f)" and "DISARM (g)" only switch the flight mode, they do not arm or dearm the system
+
+## Settings
+
+<p align="center"><img src="images/user_manual/gui_settings.png" width ="600"/></p>
+
+1. Open the "Settings" tab
+2. Battery: minimum and maximum are the ends of the battery bar, a warning is shown at or below the critical voltage
+3. Connection: minimum and maximum are the ends of the RSSI bar, a warning is shown at or below the warn value
+4. Flight events: the label of each event and whether it is an abort event (shown in red)
+5. Commands: the label of each button and the character it sends. Each character can only be used once.
+6. Press "Save All Settings". The thresholds apply immediately, changed labels and characters after a restart of the program.
+
+The settings are stored in `groundstation/gui/ui/settings.json`. If the file is deleted, it is recreated with the defaults.
 
 ---
 
