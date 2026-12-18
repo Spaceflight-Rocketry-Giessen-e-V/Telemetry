@@ -62,11 +62,11 @@ needs only Python 3 and KiCad 8 or newer, not the openEMS setup above: it finds
 install, newest version first).
 
 ```powershell
-python D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab.py
+python groundstation/antenna/patch/fab.py
 ```
 
-(The paths are those of one checkout. Elsewhere, use your own path: the script finds the
-board next to itself, wherever it is run from.)
+(Run from the repository root. The script finds the board next to itself, wherever it is run
+from, so any path to it works.)
 
 How it fits with the other fab files: `fab/export_gerbers.ps1` re-plots the tracked set
 `fab/gerbers/` and zips it as `fab/patch_antenna_gerbers.zip`, the set JLCPCB processed in
@@ -93,18 +93,26 @@ What it does:
   `<date>_2`). `--out` puts that folder elsewhere, on any drive;
 - sets the new archive against `fab/gerbers/` (layers, holes, outline, geometry per layer).
   The new set leaves out `F.Fab` and splits the drill into PTH and NPTH, on purpose; neither
-  counts as a difference.
+  counts as a difference;
+- reads gerbers only as leading-zero, absolute coordinates (what KiCad writes) and refuses the
+  rest by name (for example trailing-zero `FST` files); the mask check also needs the mask
+  file to state a negative polarity. A fab's own CAM archive (JLCPCB's extension-less
+  `tl`, `bl`, `ts`, `bs`, `to`, `bo`, `ko` and `drl` files) is recognised by those names, so
+  `--compare` can set it against the new package. Its geometry differs by design (the fab
+  reworks the data), but its layers, holes and outline are comparable;
+- if kicad-cli fails in the middle of a run, the report is still saved and the SAFETY check
+  still runs.
 
 To set it against an older archive as well (repeatable; a zip or a folder, on any drive):
 
 ```powershell
-python D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab.py --compare D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab\patch_antenna_gerbers.zip
+python groundstation/antenna/patch/fab.py --compare groundstation/antenna/patch/fab/patch_antenna_gerbers.zip
 ```
 
 To test the checks themselves (no KiCad needed):
 
 ```powershell
-python D:\Workspaces\Git\SPROG\Telemetry\groundstation\antenna\patch\fab.py --selftest
+python groundstation/antenna/patch/fab.py --selftest
 ```
 
 The order must state the laminate (NP-140F, εr 4.15) and a surface finish for the bare top

@@ -335,7 +335,7 @@ termination resistor, no air gap, no probe, no standoffs. Order → solder one S
 | **Simulated** | **AR 1.04 dB boresight**, AR ≤ 3 dB over a **152° beam** / **6.5 MHz** band, worst **1.66 dB** over the ±45° cone, **S11 −12.6 dB**, directivity **6.6 dBi**, η_rad **29 %**, realised **+1.0 dBic**, RHCP | AR null on f_target; `fab/results.json` |
 | **Cost** | **~€25–45 for 5** (1 PCB + 1 SMA) | + coax and radome per station |
 
-Build details and sourcing: [bom.csv](bom.csv). Gerbers and the as-built KiCad project are in
+Build details and sourcing: [bom.csv](bom.csv) (prices and alternatives: [sourcing_worksheet.csv](sourcing_worksheet.csv)). Gerbers and the as-built KiCad project are in
 `fab/`.
 
 ### Acceptance gates

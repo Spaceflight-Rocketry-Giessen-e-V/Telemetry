@@ -1,7 +1,7 @@
 # Fab order — JLCPCB
 
 Ordering checklist for the 869.525 MHz RHCP patch board. Parts list is in
-[bom.csv](bom.csv); the design rationale behind these numbers is in
+[bom.csv](bom.csv) (prices and alternatives: [sourcing_worksheet.csv](sourcing_worksheet.csv)); the design rationale behind these numbers is in
 [research.md](research.md) (§5 cost/laminate, §9 build + acceptance gates).
 
 > ## ⛔ Two things to settle BEFORE you order

@@ -1472,7 +1472,7 @@ def selftest():
         shutil.rmtree(base)
 
     # PATHS ON ANOTHER DRIVE. --out C:\... or --compare with a download in
-    # C:\Users\...\Downloads, run from the repo on D:, made os.path.relpath
+    # a download in another drive's user folder, run from the repo on D:, made os.path.relpath
     # raise ValueError: no zip, or no report and no SAFETY check.
     drive = os.path.splitdrive(HERE)[0]
     other = (("R:" if drive.upper() == "Q:" else "Q:") + "\\elsewhere\\set.zip"

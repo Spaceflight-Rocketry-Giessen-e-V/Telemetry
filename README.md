@@ -60,6 +60,8 @@ We also do our own FDTD-simulations which can be found [here](groundstation/ante
 
 Currently, we are developing an 869 MHz QFH antenna.
 
+The repository also holds a flat 869.525 MHz RHCP [patch antenna](/groundstation/antenna/patch/) (one 2-layer PCB, simulated with openEMS, with a printable enclosure); see its [README](/groundstation/antenna/patch/README.md).
+
 ### 3. Firmware
 
 - [Onboard Firmware](/onboard/firmware/)

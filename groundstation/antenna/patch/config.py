@@ -22,7 +22,7 @@ feed_R   = 50         # Ω  — lumped port impedance
 # on the bench (~±10 MHz batch scatter vs ~±20 MHz on KB-6164) and the patch sees a
 # lower-Q, wider-band dielectric. The ~0.3–0.5 dB loss edge is irrelevant (22–30 dB link
 # margin) — predictability is the reason. εr nudged to 4.15 (rises slightly below 1 GHz,
-# toward 869.52 MHz); tanδ ~0.014. See docs/NP-140F-Datasheets.pdf.
+# toward 869.52 MHz); tanδ ~0.014. See the Nan Ya NP-140F datasheet (a third-party document, not stored in this repository).
 substrate_material  = 'NP-140F'
 substrate_epsR      = 4.15   # relative permittivity @ ~870 MHz (NP-140F datasheet 4.0–4.2 @ 1 GHz)
 substrate_tanD      = 0.014  # loss tangent @ ~870 MHz (NP-140F datasheet 0.012–0.014 @ 1 GHz)
