@@ -145,11 +145,13 @@ def rel(path, base=HERE):
 class Log:
     """Prints a line and keeps it for the report file."""
 
-    def __init__(self):
+    def __init__(self, quiet=False):
         self.lines = []
+        self.quiet = quiet
 
     def __call__(self, text=""):
-        print(text)
+        if not self.quiet:
+            print(text)
         self.lines.append(text)
 
     def save(self, path):
@@ -198,6 +200,12 @@ def find_cli(explicit=None):
                      "kicad-cli on PATH, or pass --cli PATH")
 
 
+class CliError(SystemExit):
+    """kicad-cli ended with an error. A SystemExit, so that a failure before
+    the run has a report still ends the script with the message; main() catches
+    it once the run has one, and saves the report and checks SAFETY."""
+
+
 def run_cli(cli, args):
     """Runs kicad-cli without a window and returns what it printed."""
     flags = 0x08000000 if os.name == "nt" else 0      # CREATE_NO_WINDOW
@@ -206,7 +214,7 @@ def run_cli(cli, args):
     said = (done.stdout + done.stderr).decode("utf-8", "replace")
     if done.returncode:
         sys.stderr.write(said)
-        raise SystemExit("kicad-cli failed: " + " ".join(args[:3]))
+        raise CliError("kicad-cli failed: " + " ".join(args[:3]))
     return said
 
 
@@ -389,7 +397,7 @@ def parse_gerber(text):
     """
     g = dict(function=None, file_polarity=None, apertures={}, regions=[],
              flashes=[], strokes=[], transforms=False)
-    dec, unit = 6, 1.0
+    dec, unit, seen_fs = 6, 1.0, False
     x = y = 0.0
     dcode, mode, last_d, dark = None, 1, 1, True
     region, contour = False, []
@@ -405,9 +413,22 @@ def parse_gerber(text):
         if ext:
             for stmt in body.split("*"):
                 stmt = stmt.strip()
-                got = re.match(r"^FS[LT]AX(\d)(\d)Y(\d)(\d)$", stmt)
+                got = re.match(r"^FS([LT]?)([AI]?)X(\d)(\d)Y(\d)(\d)$", stmt)
                 if got:
-                    dec = int(got.group(2))
+                    # Only leading-zero absolute coordinates are read. A
+                    # trailing-zero (FST) file writes its numbers with the
+                    # zeros at the end dropped, so reading them as leading-zero
+                    # gives wrong coordinates, not an error.
+                    if got.group(1) != "L" or got.group(2) != "A":
+                        raise Unsupported(
+                            "coordinate format %s: only leading-zero absolute "
+                            "(FSLA) is read" % stmt)
+                    if got.group(4) != got.group(6):
+                        raise Unsupported("coordinate format %s: X and Y "
+                                          "decimals differ" % stmt)
+                    dec, seen_fs = int(got.group(4)), True
+                elif stmt.startswith("FS"):
+                    raise Unsupported("coordinate format %s not understood" % stmt)
                 elif stmt == "MOMM":
                     unit = 1.0
                 elif stmt == "MOIN":
@@ -488,6 +509,8 @@ def parse_gerber(text):
         elif d == 3:
             g["flashes"].append((dcode, nx, ny, dark))
         x, y = nx, ny
+    if not seen_fs:
+        raise Unsupported("no coordinate format (FS) statement")
     return g
 
 
@@ -790,7 +813,18 @@ def top_copper_unmasked(cu, mask, grid=0.5, step=0.2, tol=0.001, delta=0.005):
 
     Returns a dict: ok, copper, openings, twins, samples, bad (points in
     KiCad coordinates), why (when it could not read the files).
+
+    THE POLARITY IS PART OF WHAT IS READ. A mask file is read as a negative:
+    what is drawn dark is an opening. KiCad says so with
+    TF.FilePolarity,Negative; the same drawing in a positive file means mask
+    where the opening is read, so the check would pass the one board it must
+    fail. A file that does not state its polarity is refused the same way.
     """
+    for what, g, want in (("F.Cu", cu, "Positive"), ("F.Mask", mask, "Negative")):
+        if g.get("file_polarity") != want:
+            return dict(ok=False, bad=[], samples=0,
+                        why="%s: TF.FilePolarity is %s, not %s"
+                            % (what, g.get("file_polarity") or "missing", want))
     try:
         copper = _shapes(cu, "F.Cu")
         openings = _shapes(mask, "F.Mask")
@@ -880,10 +914,23 @@ _FUNC = (("copper,l1,top", "F.Cu"), ("soldermask,top", "F.Mask"),
          ("drillmap", "drill map"))
 
 
+# A fab's own CAM archive (JLCPCB's patch_antenna_gerbers_Y51.zip, ok/ folder)
+# names its files by layer alone, with no extension and no FileFunction:
+# tl/bl copper, ts/bs mask, to/bo silk, ko outline (the routed board edge,
+# which the fab draws as its own layer) and drl, the drill as a gerber of
+# flashes. Their geometry is the fab's rework of the order (macros, inches),
+# so a comparison with such a set shows differences in geometry; what they
+# give is the layers, the holes and the outline.
+_CAM = {"tl": "F.Cu", "bl": "B.Cu", "ts": "F.Mask", "bs": "B.Mask",
+        "to": "F.SilkS", "bo": "B.SilkS", "ko": "Edge.Cuts", "drl": "drill"}
+
+
 def layer_name(base, function):
     f = (function or "").lower()
     if base.endswith(MAP_SUFFIX):
         return "drill map"
+    if not f and "." not in base and base.lower() in _CAM:
+        return _CAM[base.lower()]
     if re.match(r"copper,l\d+,bot", f):
         return "B.Cu"
     if re.match(r"copper,l\d+,inr", f):
@@ -923,7 +970,7 @@ def read_set(path):
 def summarize(path):
     files, made = read_set(path)
     s = dict(path=path, made=made, files=sorted(files), layers={}, drills=[],
-             maps=[], job=[], other=[])
+             maps=[], job=[], other=[], unread=[])
     for name in sorted(files):
         text, base = files[name], name.replace("\\", "/").split("/")[-1]
         if text.lstrip().startswith("M48"):
@@ -936,11 +983,24 @@ def summarize(path):
             try:
                 g = parse_gerber(text)
             except Unsupported as e:
-                s["other"].append("%s (%s)" % (base, e))
+                s["unread"].append("%s (%s)" % (base, e))
                 continue
             layer = layer_name(base, g["function"])
             if layer == "drill map":
                 s["maps"].append(base)
+                continue
+            if layer == "drill":
+                # a drill given as a gerber: one flash per hole, plating unstated
+                holes = []
+                for code, _, _, dark in g["flashes"]:
+                    shape, params = g["apertures"].get(code, ("?", []))
+                    if dark and shape == "C" and params and params[0] > 0:
+                        holes.append((params[0], None))
+                if len(holes) != len(g["flashes"]) or g["strokes"] or g["regions"]:
+                    s["unread"].append("%s (a drill gerber with anything but "
+                                       "round flashes)" % base)
+                    continue
+                s["drills"].append(dict(holes=holes, plating=None, file=base))
                 continue
             g["file"] = base
             s["layers"][layer] = g
@@ -995,6 +1055,8 @@ def describe(s, log):
     log("    outline       %s" % outline_text(s["outline"]))
     if s["maps"]:
         log("    drill maps    %s" % ", ".join(s["maps"]))
+    for what in s["unread"]:
+        log("    NOT READ      %s: its layer is missing from what follows" % what)
 
 
 def _hole_key(holes):
@@ -1010,6 +1072,8 @@ def compare(new, ref, log):
                                    ref["made"].strftime("%Y-%m-%d %H:%M") if ref["made"] else "?"))
     describe(ref, log)
     differs = []
+    if ref["unread"]:
+        differs.append("unreadable files")
     a, b = set(new["layers"]), set(ref["layers"])
     fab_a, fab_b = a & MANUFACTURED, b & MANUFACTURED
     log("    -- differences, this run against it --")
@@ -1104,6 +1168,8 @@ def package_problems(s):
                         % ", ".join(d["file"] for d in s["drills"]))
     if not s["outline"] or not s["outline"]["board"]["closed"]:
         problems.append("the board outline is missing or not closed")
+    for what in s.get("unread", []):
+        problems.append("a plotted file could not be read: " + what)
     return problems
 
 
@@ -1147,7 +1213,12 @@ def main(argv=None):
     log("  board      %s" % rel(BOARD))
     log("  kicad-cli  %s (KiCad %s)" % (cli, version))
     log("  run folder %s" % where)
+    return guarded(lambda: build(a, cli, log, before, where, tag, report),
+                   log, report, before)
 
+
+def build(a, cli, log, before, where, tag, report):
+    """The run proper. Returns the exit code."""
     with open(BOARD, encoding="utf-8") as f:
         text = f.read()
     left_out, problems = layer_plan(text)
@@ -1276,13 +1347,34 @@ def refuse(log, report, before, why):
     return 1
 
 
+def guarded(work, log, report, before):
+    """Runs `work` (the run, returning its exit code). When kicad-cli fails
+    in the middle of it, the run still ends the way a refusal does: the
+    report is saved with what happened so far, and the SAFETY check hashes
+    the protected files again, instead of the script dying with neither."""
+    try:
+        return work()
+    except CliError as e:
+        log("")
+        log("  PROBLEM   %s" % e)
+        return refuse(log, report, before, "kicad-cli failed (see above)")
+
+
 # ── self-test ────────────────────────────────────────────────────────────
 
 
-def _gerber(function, body):
-    return ("%%TF.FileFunction,%s*%%\n%%FSLAX46Y46*%%\n%%MOMM*%%\n"
+def _gerber(function, body, polarity="auto", fs="FSLAX46Y46"):
+    """A small gerber as KiCad writes it. Its polarity is the one KiCad gives
+    the function (positive copper, negative mask, none for the rest) unless
+    `polarity` says otherwise (None: no polarity line)."""
+    if polarity == "auto":
+        low = function.lower()
+        polarity = ("Negative" if low.startswith("soldermask")
+                    else "Positive" if low.startswith("copper") else None)
+    pol = "%%TF.FilePolarity,%s*%%\n" % polarity if polarity else ""
+    return ("%%TF.FileFunction,%s*%%\n%s%%%s*%%\n%%MOMM*%%\n"
             "%%ADD10C,0.000000*%%\n%%ADD11C,0.800000*%%\n%%ADD12C,0.100000*%%\n"
-            "%%LPD*%%\nG01*\n%sM02*\n" % (function, body))
+            "%%LPD*%%\nG01*\n%sM02*\n" % (function, pol, fs, body))
 
 
 def _region(*pts):
@@ -1423,8 +1515,240 @@ def selftest():
                         == [other_dir])
     finally:
         shutil.rmtree(base)
+    failed += _selftest_more()
     print("selftest: %s" % ("all passed" if not failed else "%d FAILED" % failed))
     return 1 if failed else 0
+
+
+def _check(what, fine):
+    print("  %-4s %s" % ("ok" if fine else "FAIL", what))
+    return 0 if fine else 1
+
+
+def _board(names, extra=""):
+    """The part of a board file that layer_plan reads."""
+    layers = "".join(' (%d "%s" user)\n' % (i, n) for i, n in enumerate(names))
+    return "(kicad_pcb\n (layers\n%s )\n%s)\n" % (layers, extra)
+
+
+def _set_files(skip=(), extra=None, open_edge=False):
+    """The files of a plotted set that passes package_problems, by name."""
+    side = "D12*\nX0Y0D02*\nX10000000Y0D01*\nX10000000Y-10000000D01*\n"
+    edge = side + "X0Y-10000000D01*\n" + ("" if open_edge else "X0Y0D01*\n")
+    files = {
+        "patch_antenna-F_Cu.gtl": _gerber("Copper,L1,Top", _rect(0, 0, 5, 5)),
+        "patch_antenna-B_Cu.gbl": _gerber("Copper,L2,Bot", _rect(0, 0, 5, 5)),
+        "patch_antenna-F_Mask.gts": _gerber("Soldermask,Top", _rect(0, 0, 5, 5)),
+        "patch_antenna-B_Mask.gbs": _gerber("Soldermask,Bot", ""),
+        "patch_antenna-F_Silkscreen.gto": _gerber("Legend,Top", ""),
+        "patch_antenna-B_Silkscreen.gbo": _gerber("Legend,Bot", ""),
+        "patch_antenna-Edge_Cuts.gm1": _gerber("Profile,NP", edge),
+        "patch_antenna-PTH.drl": ("M48\n; #@! TF.FileFunction,Plated,1,2,PTH\n"
+                                  "METRIC\nT1C0.400\n%\nG90\nT1\nX1Y-1\nM30\n"),
+        "patch_antenna-NPTH.drl": ("M48\n; #@! TF.FileFunction,NonPlated,1,2,NPTH"
+                                   "\nMETRIC\n%\nM30\n"),
+    }
+    for name in skip:
+        del files[name]
+    files.update(extra or {})
+    return files
+
+
+def _write_set(folder, files):
+    os.makedirs(folder)
+    for name, text in files.items():
+        with open(os.path.join(folder, name), "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+    return folder
+
+
+def _cam(layer, body):
+    """A file as a fab's CAM export writes it: inches, no FileFunction."""
+    return ("G04 -- output software:invented cam *\nG04 -- layer:%s*\n*\n"
+            "%%FSLAX26Y26*%%\n%%MOIN*%%\n%%ADD10C,0.021654*%%\n"
+            "%%ADD11C,0.127953*%%\nG75*\nG90*\n%%LPD*%%\n%sM02*\n" % (layer, body))
+
+
+def _selftest_more():
+    """Layer plan, plotted-set problems, layer names, a fab's CAM set, the
+    gerber constructs that are refused, polarity, and a kicad-cli failure."""
+    failed = 0
+    check = _check
+
+    # layer_plan: which declared layers are plotted, left out, or a problem
+    base = list(LAYERS)
+    docs = ["F.Fab", "B.Fab", "F.CrtYd", "Margin", "F.Paste", "B.Paste"]
+    left_out, problems = layer_plan(_board(base + docs))
+    failed += check("layer_plan: the board's own layers plus drawings and "
+                    "empty paste are fine, and the drawings are left out",
+                    not problems and sorted(left_out) == sorted(docs))
+    _, problems = layer_plan(_board(base + ["In1.Cu"]))
+    failed += check("layer_plan: a new copper layer stops the run",
+                    any("In1.Cu" in p for p in problems))
+    _, problems = layer_plan(_board(base + ["F.Paste"], ' (layer "F.Paste")\n'))
+    failed += check("layer_plan: paste with items on it stops the run",
+                    any("F.Paste has items" in p for p in problems))
+    _, problems = layer_plan(_board([n for n in base if n != "B.SilkS"]))
+    failed += check("layer_plan: a layer fab.py plots that the board lacks "
+                    "stops the run", any("B.SilkS" in p for p in problems))
+    _, problems = layer_plan("(kicad_pcb)")
+    failed += check("layer_plan: no layers block stops the run",
+                    any("no (layers" in p for p in problems))
+
+    # layer_name
+    names = (("x-F_Cu.gtl", "Copper,L1,Top", "F.Cu"),
+             ("x-B_Cu.gbl", "Copper,L2,Bot", "B.Cu"),
+             ("x-In1_Cu.g2", "Copper,L2,Inr", "inner copper Copper,L2,Inr"),
+             ("x-F_Mask.gts", "Soldermask,Top", "F.Mask"),
+             ("x-Edge_Cuts.gm1", "Profile,NP", "Edge.Cuts"),
+             ("x-F_Fab.gbr", "AssemblyDrawing,Top", "F.Fab"),
+             ("x-PTH-drl_map.gbr", "Other,Drill map", "drill map"),
+             ("x.gbs", None, "B.Mask"),
+             ("tl", None, "F.Cu"), ("bl", None, "B.Cu"), ("ko", None, "Edge.Cuts"),
+             ("drl", None, "drill"), ("TS", None, "F.Mask"),
+             ("tl", "Copper,L1,Top", "F.Cu"), ("x-Dwgs_User.gbr", None, "Dwgs.User"))
+    got = [layer_name(b, f) for b, f, _ in names]
+    failed += check("layer_name: KiCad function names, plain extensions, a "
+                    "fab's extension-less names, drill maps",
+                    got == [w for _, _, w in names])
+
+    # a plotted set: package_problems, and summarize reading the files
+    base_dir = tempfile.mkdtemp()
+    try:
+        cases = (
+            ("a complete plotted set has no problem", {}, None),
+            ("a missing layer", dict(skip=("patch_antenna-B_Silkscreen.gbo",)),
+             "layer B.SilkS was not plotted"),
+            ("a paste layer in the set",
+             dict(extra={"patch_antenna-F_Paste.gtp": _gerber("Paste,Top", "")}),
+             "unexpected layer F.Paste"),
+            ("a drill map in the set",
+             dict(extra={"patch_antenna-PTH-drl_map.gbr":
+                         _gerber("Other,Drill map", "")}), "drill maps in the set"),
+            ("only one drill file", dict(skip=("patch_antenna-NPTH.drl",)),
+             "expected one PTH and one NPTH"),
+            ("an open outline", dict(open_edge=True), "not closed"),
+            ("a trailing-zero (FST) copper file",
+             dict(extra={"patch_antenna-F_Cu.gtl": _gerber(
+                 "Copper,L1,Top", _rect(0, 0, 5, 5), fs="FSTAX46Y46")}),
+             "could not be read"),
+        )
+        for n, (what, opts, want) in enumerate(cases):
+            s = summarize(_write_set(os.path.join(base_dir, "set%d" % n),
+                                     _set_files(**opts)))
+            found = package_problems(s)
+            failed += check("package_problems: " + what,
+                            (not found) if want is None
+                            else any(want in p for p in found))
+        unread = summarize(os.path.join(base_dir, "set6"))["unread"]
+        failed += check("summarize: a trailing-zero file is named as not read, "
+                        "not read as leading-zero",
+                        len(unread) == 1 and "FST" in unread[0])
+
+        # a fab's CAM set: names with no extension, inches, a drill as a gerber
+        ring = ("D10*\nG01*\nX0Y0D02*\nX500000Y0D01*\nX500000Y500000D01*\n"
+                "X0Y500000D01*\nX0Y0D01*\n")
+        stroke = "D10*\nG01*\nX0Y0D02*\nX100000Y0D01*\n"
+        cam = {n: _cam(n, stroke) for n in ("tl", "bl", "ts", "bs", "to", "bo")}
+        cam["ko"] = _cam("ko", ring)
+        cam["drl"] = _cam("drl", "D10*\nX100000Y100000D03*\nD11*\n"
+                          "X200000Y200000D03*\nX300000Y300000D03*\n")
+        s = summarize(_write_set(os.path.join(base_dir, "cam"), cam))
+        failed += check("a fab's CAM set: seven fab layers recognised",
+                        set(s["layers"]) == set(LAYERS) and not s["unread"])
+        failed += check("a fab's CAM set: the drill gerber gives its holes in mm "
+                        "(inches read), the outline its size",
+                        sorted(round(d, 2) for d, _ in s["holes"]) == [0.55, 3.25, 3.25]
+                        and s["outline"] and s["outline"]["board"]["closed"]
+                        and abs(s["outline"]["board"]["w"] - 12.7) < 1e-6)
+        lines = []
+        differs = compare(summarize(os.path.join(base_dir, "set0")), s, lines.append)
+        failed += check("a CAM set set against a plotted one: layers match, so "
+                        "no 'drawings, not made' and no fab layers differ",
+                        "fab layers" not in differs
+                        and not any("not carried" in ln for ln in lines))
+    finally:
+        shutil.rmtree(base_dir)
+
+    # constructs the mask check refuses, and the polarity it needs
+    cu = parse_gerber(_gerber("Copper,L1,Top", _rect(0, 0, 10, 10)))
+    open_all = _rect(0, 0, 10, 10)
+    refused = (
+        ("a rotated aperture (LR)", "%LR90*%\n" + open_all, "rotated"),
+        ("a macro aperture flash",
+         open_all + "%ADD13A1TS*%\nD13*\nX5000000Y5000000D03*\n", "flash with aperture"),
+        ("a non-round stroke aperture",
+         open_all + "%ADD14R,0.5X0.5*%\nD14*\nX0Y0D02*\nX1000000Y0D01*\n",
+         "stroke with aperture"),
+    )
+    for what, body, want in refused:
+        got = top_copper_unmasked(cu, parse_gerber(_gerber("Soldermask,Top", body)))
+        failed += check("mask check refuses " + what,
+                        not got["ok"] and want in got["why"])
+    for what, pol, want in (("a positive mask file", "Positive", "Negative"),
+                            ("a mask file without polarity", None, "missing")):
+        got = top_copper_unmasked(cu, parse_gerber(
+            _gerber("Soldermask,Top", open_all, polarity=pol)))
+        failed += check("mask check refuses " + what,
+                        not got["ok"] and want in got["why"])
+    got = top_copper_unmasked(parse_gerber(_gerber(
+        "Copper,L1,Top", _rect(0, 0, 10, 10), polarity="Negative")),
+        parse_gerber(_gerber("Soldermask,Top", open_all)))
+    failed += check("mask check refuses a negative copper file",
+                    not got["ok"] and "F.Cu" in got["why"])
+    for what, fs in (("trailing-zero (FST)", "FSTAX46Y46"),
+                     ("incremental (FSLI)", "FSLIX46Y46"),
+                     ("X and Y of different precision", "FSLAX46Y45")):
+        try:
+            parse_gerber(_gerber("Copper,L1,Top", open_all, fs=fs))
+            raised = False
+        except Unsupported:
+            raised = True
+        failed += check("parse_gerber refuses %s coordinates" % what, raised)
+    try:
+        parse_gerber("%MOMM*%\nD10*\nX0Y0D02*\nM02*\n")
+        raised = False
+    except Unsupported:
+        raised = True
+    failed += check("parse_gerber refuses a file with no coordinate format", raised)
+
+    # kicad-cli failing in the middle of a run still saves the report and
+    # runs the SAFETY check
+    base_dir = tempfile.mkdtemp()
+    try:
+        keep = os.path.join(base_dir, "keep.zip")
+
+        def put(text):
+            with open(keep, "w", encoding="utf-8") as f:
+                f.write(text)
+
+        def dies():
+            run_cli(sys.executable, ["-c", "raise SystemExit(3)"])
+            return 0
+
+        def dies_after_touching():
+            put("changed")
+            return dies()
+
+        put("first")
+        before = {keep: sha256(keep)}
+        report = os.path.join(base_dir, "report1.txt")
+        code = guarded(dies, Log(quiet=True), report, before)
+        saved = open(report, encoding="utf-8").read() if os.path.isfile(report) else ""
+        failed += check("a kicad-cli failure mid-run: exit 1, report saved, "
+                        "SAFETY check run and clean",
+                        code == 1 and "kicad-cli failed" in saved
+                        and "untouched" in saved)
+        report = os.path.join(base_dir, "report2.txt")
+        code = guarded(dies_after_touching, Log(quiet=True), report, before)
+        saved = open(report, encoding="utf-8").read() if os.path.isfile(report) else ""
+        failed += check("... and the SAFETY check names a protected file the "
+                        "run changed", code == 1 and "CHANGED OR GONE" in saved)
+        failed += check("a run that succeeds passes its exit code through",
+                        guarded(lambda: 0, Log(quiet=True), report, before) == 0)
+    finally:
+        shutil.rmtree(base_dir)
+    return failed
 
 
 if __name__ == "__main__":
