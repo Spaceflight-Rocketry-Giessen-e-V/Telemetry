@@ -28,7 +28,7 @@ jobs:
       RADIOCRAFTS_RC17XXHP_RC232_VERSION: ${{ inputs.Radiocrafts_RC17xxHP_RC232_Version }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.WORKFLOW_TOKEN }}
       - name: Validate versions and update library.json files
