@@ -1,6 +1,4 @@
-
 name: cppcheck
-
 on:
   workflow_dispatch:
   push:
@@ -8,7 +6,7 @@ on:
       - main
     paths:
       - "Software/**"
-      - ".github/workflows/cppcheck.yml"
+      - ".github/workflows/cppchecker.yml"
 
 permissions:
   contents: read
