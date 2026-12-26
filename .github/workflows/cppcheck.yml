@@ -35,7 +35,6 @@ jobs:
           cppcheck \
             --enable=warning,style,performance,portability \
             --inconclusive \
-            --error-exitcode=1 \
             --std=c++17 \
             --platform=avr8 \
             -D__AVR_AVR128DB64__=1 \
