@@ -1,0 +1,58 @@
+name: cppcheck
+
+on:
+  push:
+    paths:
+      - "onboard/firmware/**"
+      - "groundstation/firmware/**"
+      - "libraries/**"
+      - ".github/workflows/cppcheck.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: cppcheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cppcheck:
+    runs-on: ubuntu-26.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install cppcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cppcheck
+
+  
+      - name: Run cppcheck
+        run: |
+          cppcheck \
+            --enable=warning,style,performance,portability \
+            --inconclusive \
+            --error-exitcode=1 \
+            --std=c++17 \
+            --platform=avr8 \
+            -D__AVR_AVR128DB64__=1 \
+            -I onboard/firmware/include \
+            -I libraries/DynamicPacketCodec/include \
+            -I libraries/Radiocrafts_RC17xxHP_RC232 \
+            --suppress=missingInclude \
+            --suppress=missingIncludeSystem \
+            --output-format=sarif \
+            --output-file=cppcheck-report.sarif \
+            onboard/firmware/src onboard/firmware/include \
+            groundstation/firmware/src groundstation/firmware/include \
+            libraries
+
+      - name: Upload SARIF to code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: cppcheck-report.sarif
+          category: cppcheck
