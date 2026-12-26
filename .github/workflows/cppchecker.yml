@@ -1,4 +1,6 @@
+
 name: cppcheck
+
 on:
   workflow_dispatch:
   push:
@@ -7,7 +9,6 @@ on:
     paths:
       - "Software/**"
       - ".github/workflows/cppcheck.yml"
-  
 
 permissions:
   contents: read
@@ -22,7 +23,8 @@ jobs:
     runs-on: ubuntu-26.04
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Install cppcheck
         run: |
@@ -30,14 +32,18 @@ jobs:
           sudo apt-get install --yes cppcheck
 
       - name: Run cppcheck
+        shell: bash
         run: |
           paths=()
+
           for d in Software/src Software/include Software/lib; do
-            [ -d "$d" ] && paths+=("$d")
+            [[ -d "$d" ]] && paths+=("$d")
           done
+
           cppcheck \
             --enable=warning,style,performance,portability \
             --inconclusive \
+            --error-exitcode=1 \
             --std=c++17 \
             --platform=avr8 \
             -I Software/include \
@@ -46,9 +52,9 @@ jobs:
             --output-format=sarif \
             --output-file=Software/cppcheck-report.sarif \
             "${paths[@]}"
-            
+
       - name: Upload SARIF to code scanning
-        if: always()
+        if: always() && hashFiles('Software/cppcheck-report.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: Software/cppcheck-report.sarif
