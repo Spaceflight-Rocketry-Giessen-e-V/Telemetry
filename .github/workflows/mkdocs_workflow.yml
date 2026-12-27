@@ -5,9 +5,18 @@ on:
     branches:
       - main
     paths:
-      - "onboard/firmware/**"
-      - "groundstation/firmware/**"
-      - "libraries/**"
+      - "onboard/firmware/**/*.cpp"
+      - "onboard/firmware/**/*.c"
+      - "onboard/firmware/**/*.h"
+      - "onboard/firmware/**/*.hpp"
+      - "groundstation/firmware/**/*.cpp"
+      - "groundstation/firmware/**/*.c"
+      - "groundstation/firmware/**/*.h"
+      - "groundstation/firmware/**/*.hpp"
+      - "libraries/**/*.cpp"
+      - "libraries/**/*.c"
+      - "libraries/**/*.h"
+      - "libraries/**/*.hpp"
       - ".github/mkdocs/**"
       - ".github/workflows/mkdocs_workflow.yml"
 
