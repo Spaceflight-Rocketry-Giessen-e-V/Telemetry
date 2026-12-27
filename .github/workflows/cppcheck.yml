@@ -32,13 +32,18 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github
+            libraries
+            onboard/firmware
+            groundstation/firmware
 
       - name: Install cppcheck
         run: |
           sudo apt-get update
           sudo apt-get install --yes cppcheck
 
-  
       - name: Run cppcheck
         run: |
           cppcheck \
@@ -64,3 +69,41 @@ jobs:
         with:
           sarif_file: cppcheck-report.sarif
           category: cppcheck-report
+    
+      - name: Run cppcheck
+        run: |
+          check() 
+          {
+            local name=$1; shift
+            cppcheck \
+              --enable=warning,style,performance,portability \
+              --inconclusive \
+              --std=c++17 \
+              --platform=avr8 \
+              -D__AVR_AVR128DB64__=1 \
+              -I "$name/firmware/include" \
+              -I libraries/DynamicPacketCodec/include \
+              -I libraries/Radiocrafts_RC17xxHP_RC232 \
+              --suppress=missingInclude \
+              --suppress=missingIncludeSystem \
+              --output-format=sarif \
+              --output-file="cppcheck-$name.sarif" \
+              "$name/firmware/src" "$name/firmware/include" "$＠"
+          }
+          
+          check onboard libraries
+          check groundstation
+
+      - name: Upload onboard and library results
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: cppcheck-onboard.sarif
+          category: cppcheck-report
+
+      - name: Upload ground station results
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: cppcheck-groundstation.sarif
+          category: cppcheck-groundstation
