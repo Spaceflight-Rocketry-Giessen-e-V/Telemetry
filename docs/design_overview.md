@@ -86,11 +86,11 @@ The system includes an RGB LED for status indication, three LEDs for subsystem s
 
 The license-free frequency bands in Germany are regulated by the Bundesnetzagentur. Frequencies between 100 MHz and 2400 MHz are of primary interest to us. The relevant regulations can be found in the ["Allgemeinzuteilungen von Frequenzen"](https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Frequenzen/Allgemeinzuteilungen/start.html). In this case the regulation of SRD devices applies. 
 
-The frequency band between 169.4 MHz and 169.475 MHz can be used with an output power (EIRP) of up to 27 dBm or 500 mW, with a duty cycle of 1 %. This limits the radio transmission to 36 seconds total per (continous) hour.
+The frequency band between 169.4 MHz and 169.475 MHz can be used with an output power (EIRP) of up to 27 dBm or 500 mW, with a duty cycle of 1 %. This limits the radio transmission to 36 seconds total per (continuous) hour.
 
 <p align="center"><img src="images/design_overview/frequency_regulation_169.png" /></p>
 
-The frequency band between 869.4 MHz and 869.65 MHz can be used with an output power (EIRP) of up to 27 dBm or 500 mW, with a duty cycle of 10 %. This limits the radio transmission to 6 minutes total per (continous) hour.
+The frequency band between 869.4 MHz and 869.65 MHz can be used with an output power (EIRP) of up to 27 dBm or 500 mW, with a duty cycle of 10 %. This limits the radio transmission to 6 minutes total per (continuous) hour.
 
 <p align="center"><img src="images/design_overview/frequency_regulation_869.png" /></p>
 
@@ -100,7 +100,7 @@ We chose the Radiocrafts RC17xxHP-RC232 radio modules which come in 169 MHz (RC1
 
 The following tables show the available data rates and high power (27 dBm) radio channels of the RC1780HP-RC232 and RC1701HP-RC232 radio modules. The data is taken from the linked datasheet.
 
-|Date Rate #|Data rate|Bandwidth|Modulation|
+|Data Rate #|Data rate|Bandwidth|Modulation|
 |---|---|---|--|
 |1|tbd.|||
 |2|0.3 kbit/s|12.5 kHz|2GFSK|
@@ -162,15 +162,15 @@ The electronics design (schematic and pcb) was done with the open source EDA sof
 
 During the pcb design process, we considered the Radiocrafts [RF PCB Layout Recommendation Application Note](https://radiocrafts.com/uploads/AN061_RF_PCB_Layout_Recommendations.pdf) and a [RF PCB Design Guide](https://www.proto-electronics.com/blog/routing-guidelines-rf-pcb). The PCB has a basic 4-layer stackup intended to reduce electromagnetic interference:
 1) Components, signal traces, 50 Ohm RF trace
-2) Continous ground plane
+2) Continuous ground plane
 3) 5 V and 3.3 V power plane
 4) Ground plane, signal traces 
 
-Around the edge of the PCB, an exposed ground strip is included, connected by many vias to the solid ground plane (layer 2). The intend is to contain any electromagnetic emissions.
+Around the edge of the PCB, an exposed ground strip is included, connected by many vias to the solid ground plane (layer 2). The intent is to contain any electromagnetic emissions.
 
 ### RF Traces
 
-There are three types of traces commonly used as RF signal traces: microstrip, stripline, and coplanar waveguide. For all types, there are several online calculators to obtain the correct strip width to have a characteristic impedence of 50 Ohms. We use a coplanar waveguide and the calculator included in Kicad.
+There are three types of traces commonly used as RF signal traces: microstrip, stripline, and coplanar waveguide. For all types, there are several online calculators to obtain the correct strip width to have a characteristic impedance of 50 Ohms. We use a coplanar waveguide and the calculator included in Kicad.
 
 Some PCB properties like Tmet, RHO, RGH, H, Er, and tand cannot be changed and depend on the PCB manufacturer. JLCPCB lists some parameters like Tmet, H, and Er in [this document](https://jlcpcb.com/impedance). For the other parameters, we used standard values.
 
@@ -180,11 +180,11 @@ For the groundstation daughterboard, our goal was to use the width of the 0805 m
 
 <p align="center"><img src="images/design_overview/coplanar_waveguide_groundstation.png" width="600"/></p>
 
-Due to the different height of the onboard pcb, a trace width of 1.2 mm would lead to large values for S. Thus, we used a fixed separation S = 0.22 mm (same value as for the groundstation daughterboard) and a variable trace width. The result is W = 0.37 mm. Due to the different width of the matching components, this is not an ideal trace and might have a slighty different impedance. Matching is advised.
+Due to the different height of the onboard pcb, a trace width of 1.2 mm would lead to large values for S. Thus, we used a fixed separation S = 0.22 mm (same value as for the groundstation daughterboard) and a variable trace width. The result is W = 0.37 mm. Due to the different width of the matching components, this is not an ideal trace and might have a slightly different impedance. Matching is advised.
 
 <p align="center"><img src="images/design_overview/coplanar_waveguide_onboard.png" width="600"/></p>
 
-In the signal trace, a T-matching network is included to be able to match the antenna's impedance to 50 Ohms. When no matching is used, a 0 Ohms resistor has to be connected in series and the parallel component has to be left open. More informations about antenna matching can be found in the [user manual](user_manual.md).
+In the signal trace, a T-matching network is included to be able to match the antenna's impedance to 50 Ohms. When no matching is used, a 0 Ohms resistor has to be connected in series and the parallel component has to be left open. More information about antenna matching can be found in the [user manual](user_manual.md).
 
 ### USB UPDI Programmer
 
@@ -202,7 +202,7 @@ The UART to UPDI connection is based on [this guide](https://github.com/SpenceKo
 ### Staggered Pin Rows / Lock Pattern
 
 The onboard electronics feature a total of four stackable pin headers used to connect all subsystems of the rocket flight computer to a PCB stackup. Without precise alignment, the stacking of multiple PCBs is impossible.<br>
-To fullfill this requirement, we use high-quality [Samtec ESQ pin sockets](https://www.digikey.de/de/products/detail/samtec-inc/ESQ-108-13-G-S/1766188) and a staggered pin layout inspired by an old [Sparkfun article](https://web.archive.org/web/20241202225923/https://www.sparkfun.com/tutorials/114), which is only available on the Wayback Machine nowadays.
+To fulfill this requirement, we use high-quality [Samtec ESQ pin sockets](https://www.digikey.de/de/products/detail/samtec-inc/ESQ-108-13-G-S/1766188) and a staggered pin layout inspired by an old [Sparkfun article](https://web.archive.org/web/20241202225923/https://www.sparkfun.com/tutorials/114), which is only available on the Wayback Machine nowadays.
 
 The pins are staggered to guarantee perfect alignment. A shift by 1/10" or 0.254 mm and a hole size of 1 mm is perfect for the Samtec ESQ pin sockets. The result looks like this:
 
@@ -210,7 +210,7 @@ The pins are staggered to guarantee perfect alignment. A shift by 1/10" or 0.254
 
 ## Groundstation Electronics Casings
 
-Plastics enclosures for the motherboard and daughterboards, each with a bottom part, a shell, and an acrylic cover. The repository includes all the original Fusion and auxiliary (`.step`, `.stl`) design files.
+Plastic enclosures for the motherboard and daughterboards, each with a bottom part, a shell, and an acrylic cover. The repository includes all the original Fusion and auxiliary (`.step`, `.stl`) design files.
 
 |![Motherboard Casing](./../groundstation/casing/Motherboard/Images/MB_Casing_1.png)|![Daughterboard Casing](./../groundstation/casing/Daughterboard/Images/DaughterboardCasing_render_3.png)|
 |:---:|:---:|
@@ -240,7 +240,7 @@ In the loop function, the flight computer collects the data from the subsystems,
 
 ## Firmware File Structure
 
-This is the general file structure of both the [Groundstation](./../groundstation/firmware/) and [Onboard](./../onboard/firmware/) Firmwares. Its fundament is a typical [PlatformIO project](https://docs.platformio.org/en/).
+This is the general file structure of both the [Groundstation](./../groundstation/firmware/) and [Onboard](./../onboard/firmware/) Firmwares. Its foundation is a typical [PlatformIO project](https://docs.platformio.org/en/).
 
 ```text
 firmware/
@@ -269,18 +269,19 @@ firmware/
 
 ## Onboard Firmware
 
-The [onboard firmware](/onboard/firmware/) handles the ground link between the groundstation and the rocket as well as the gathering of sensor data and orchestrating commands received by the groundstation to the other systems. In standby, it sends a packet every five seconds. In flight mode, it sends a packet each loop, targeting 10 packets per second.
-The [soruce code documentation](https://spaceflight-rocketry-giessen-e-v.github.io/Telemetry/onboard/group__onboard/) show the implementation fo the different functions.
+The [onboard firmware](/onboard/firmware/) handles the ground link between the groundstation and the rocket as well as the gathering of sensor data and forwarding commands received from the groundstation to the other systems. In standby, it sends a packet every five seconds. In flight mode, it sends a packet each loop, targeting 10 packets per second.
+The [source code documentation](https://spaceflight-rocketry-giessen-e-v.github.io/Telemetry/onboard/group__onboard/) shows the implementation of the different functions.
 
 ### I2C Subsystems
 
 Setup tree for the I2C systems 
 ```text
-Telemtry
+Telemetry
 ├── Power
-├── Flightcontrol
-└── Sensoric
+├── Flight Control
+└── Sensorics
 ```
+
 #### Class: `Subsystem`
 
 - `Subsystem::Subsystem()`
@@ -297,9 +298,11 @@ Telemtry
 - `subsystemsDataGet()`
 - `subsystemsLedUpdate()`
 
+The implementation of the functions can be read [here](https://spaceflight-rocketry-giessen-e-v.github.io/Telemetry/onboard/group__onboardi2c/).
+
 ### Downlink Time Surveillance
 
-Due to the local legal requirements in Germany, as detailed [before](#radio-frequencies), the 869 MHz downlink is limited to six minutes per running hour. This is considered in the firmware, which terminates the continous transmission during flight mode after the respective time and also considers the transmission during standby.
+Due to the local legal requirements in Germany, as detailed [before](#radio-frequencies), the 869 MHz downlink is limited to six minutes per running hour. This is considered in the firmware, which terminates the continuous transmission during flight mode after the respective time and also considers the transmission during standby.
 
 For the 169 MHz system, the uplink is limited to 36 seconds per running hour. This is not limited by the firmware, since commands are rarely sent and are critical for operations.
 
@@ -309,7 +312,7 @@ As detailed in the [packet structure documentation](./packet_structure.md), ther
 - Flight data packets include critical data like height, speed, acceleration, and GNSS.
 - Telemetry data packets include the system state and less critical data.
 
-During standby, every 2nd packet is a telemetry data packet. During the continous 10 Hz transmission during fight mode, every 10th packet is a telemetry data packet.
+During standby, every 2nd packet is a telemetry data packet. During the continuous 10 Hz transmission during flight mode, every 10th packet is a telemetry data packet.
 
 ### Loop Frequency Control
 
@@ -324,7 +327,7 @@ Up to four daughterboards can be connected to the groundstation motherboard. So 
 ### Not Implemented Features
 
 The groundstation hardware includes several features, which are not yet implemented in the firmware:
-- A D-Sub 9 connector for command coming from the mission control box.
+- A D-Sub 9 connector for commands coming from the mission control box.
 - An I2C port to connect an LCD display.
 - Eight ports for connecting buttons for manual commands.
 
@@ -332,18 +335,18 @@ The groundstation hardware includes several features, which are not yet implemen
 
 To achieve the highest possible range, we opted to use a low data rate, specifically 1.2 kbps. As a compromise between sampling rate and packet size, we chose a sampling rate of 10 Hz, resulting in 120 bits or 15 bytes per packet. Since the data link should not operate at full capacity, we allocate a buffer of 20%, leading to a final packet size of 12 bytes.
 
-The structure of each packet with its components is described [here](package_structure.md).
+The structure of each packet with its components is described [here](packet_structure.md).
 <p align="center"><img src="images/packet_structure/packet_structure_diagram.png" width = 800/></p>
 
 To consider the 10 % duty cycle, the flight computer usually only transmits once every few seconds (the rate can be configured). The module starts to transmit continuously when the flight mode is toggled by a radio command. After a preset time, the continuous transmission stops and the standby transmission once every few seconds starts again.
 
 ## Libraries
 
-Both included libraries underly the same Open-Source license as the parent project and are published to the [PlatformIO library registry](https://registry.platformio.org/search?q=owner%3Asprog-ev).
+Both included libraries are subject to the same Open-Source license as the parent project and are published to the [PlatformIO library registry](https://registry.platformio.org/search?q=owner%3Asprog-ev).
 
 ### Radiocrafts RC17xxHP-RC232 Library
 
-To ensure high modularity and a clean codebase, we created a [RC17xxHP-RC232 code library](../libraries/Radiocrafts_RC17xxHP_RC232/) together with its documentation. The library includes functions for configuring the module, read sensor data and reset the module.
+To ensure high modularity and a clean codebase, we created a [RC17xxHP-RC232 code library](../libraries/Radiocrafts_RC17xxHP_RC232/) together with its documentation. The library includes functions for configuring the module, reading sensor data and resetting the module.
 
 The included functions can be easily adapted for other uses and other radio modules like the RC11xxHP-RC232 series.
 
@@ -367,7 +370,7 @@ Many resources on antennas can be found on [antenna-theory.com](https://www.ante
 
 We have included a separate [Helical Antenna Design Guide Python Notebook](/docs/helical_antenna_design_guide.ipynb). It describes the design process based on [this paper](https://bpb-us-e1.wpmucdn.com/sites.gatech.edu/dist/4/463/files/2015/06/HelixAPMagazineSubmission.pdf?bid=463) and the necessary calculations. There is also a Fast-Track calculation which approximates the calculations and needs only the frequency $f$, the wire radius $r$ and the ratio of length to circumference $\frac{L}{C}$.
 
-More informations about helical antennas can be found [here](https://www.microwaves101.com/encyclopedias/helix-antennas) and [here](https://jcoppens.com/ant/helix/index.en.php).
+More information about helical antennas can be found [here](https://www.microwaves101.com/encyclopedias/helix-antennas) and [here](https://jcoppens.com/ant/helix/index.en.php).
 
 The general process follows these steps:
 1) Specify absolute circumference based on $\frac{L}{C}$
@@ -394,7 +397,7 @@ The antenna has a gain of $G = 16.5\,\mathrm{dBi}$.
 
 ### Mechanical Design
 
-To realise this long antenna design, some kind of fixature is necessary since the copper pipe would otherwise act as a spring.
+To realise this long antenna design, some kind of fixture is necessary since the copper pipe would otherwise act as a spring.
 
 As a central support, we use a 31 mm wide glass fiber rod. With epoxy resin, we attach a 3D printed support structure called pacifier every 1.75 turns. The prewound copper pipe can be wound through the pacifiers, which then leads to a supported structure.
 
@@ -405,7 +408,7 @@ The following image shows the groundplane, the upper cone support, the GFK rod, 
 | ![Base Detail](./../groundstation/antenna/helical/images/GroundstationAntenna_render_3.png)| ![Side View](./../groundstation/antenna/helical/images/GroundstationAntenna_render_2.png) | ![Base Detail](./../groundstation/antenna/helical/images/GroundstationAntenna_render_1.png) |
 |---|---|---|
 
-The assembly informations can be found in the [user manual](user_manual.md).
+The assembly information can be found in the [user manual](user_manual.md).
 
 The winding help is a mould for shaping the copper wire. Since the wire expands a bit after winding, we decreased the size of the winding help by 3 %, leading to a diameter $D = 106.4536\,\mathrm{mm}$.
 
@@ -413,7 +416,7 @@ The winding help is a mould for shaping the copper wire. Since the wire expands 
 
 <p align="center"><img src="./../groundstation/antenna/helical/images/GroundstationAntenna_simulation.png" width = 600/></p>
 
-The simulations are based on the Finite-Difference Time-Domain (FDTD) method provided by the [openEMS software](https://github.com/thliebig/openEMS-Project). This allows us to look at the performance of the antenna nefore we build it and home in during the design process regarding the geometry.
+The simulations are based on the Finite-Difference Time-Domain (FDTD) method provided by the [openEMS software](https://github.com/thliebig/openEMS-Project). This allows us to look at the performance of the antenna before we build it and home in during the design process regarding the geometry.
 The guide to the simulation can be found [here](helical_antenna_simulation_guide.md)
 ### Previous Design
 
@@ -430,7 +433,7 @@ A male-to-male panel-mount sma connector connects the coaxial cable, the reflect
 |![Antenna Assembly](images/design_overview/antenna_169_gs_1.jpg)|![Antenna Components](images/design_overview/antenna_169_gs_2.jpg)|
 |---|---|
 
-## Onboard 869 Mhz QFH Antenna
+## Onboard 869 MHz QFH Antenna
 
 The onboard system includes a QFH antenna consisting of four helically wound wires. An overview on QFH antennas can be found on [jcoppens.com](https://jcoppens.com/ant/qfh/index.en.php), as of 11/2026 only available on [archive.org](https://web.archive.org/web/20260402131610/https://jcoppens.com/ant/qfh/index.en.php). We chose a QFH for our system, since it is quite small and lightweight, radiates in all directions, and does not require any groundplane.
 

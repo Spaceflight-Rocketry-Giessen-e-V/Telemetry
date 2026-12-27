@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36">
   <diagram name="Seite-1" id="NOWeRCwz4enJ26XeR_GT">
-    <mxGraphModel dx="872" dy="607" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2336" pageHeight="1654" math="0" shadow="0">
+    <mxGraphModel dx="604" dy="420" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2336" pageHeight="1654" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -248,23 +248,26 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-72" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="" vertex="1">
-          <mxGeometry height="20" width="30" x="340" y="850" as="geometry" />
+        <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-78" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#24292F;strokeColor=#57606A;" value="" vertex="1">
+          <mxGeometry height="128" width="260" x="330" y="840" as="geometry" />
         </mxCell>
-        <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-73" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;" value="&lt;font face=&quot;Montserrat&quot;&gt;Always runs&lt;/font&gt;" vertex="1">
-          <mxGeometry height="20" width="210" x="380" y="850" as="geometry" />
+        <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-72" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="20" width="30" x="340" y="854" as="geometry" />
+        </mxCell>
+        <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-73" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontColor=#FFFFFF;" value="&lt;font face=&quot;Montserrat&quot;&gt;Always runs&lt;/font&gt;" vertex="1">
+          <mxGeometry height="20" width="200" x="380" y="854" as="geometry" />
         </mxCell>
         <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-74" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="" vertex="1">
-          <mxGeometry height="20" width="30" x="340" y="880" as="geometry" />
+          <mxGeometry height="20" width="30" x="340" y="889" as="geometry" />
         </mxCell>
-        <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-75" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;" value="&lt;font face=&quot;Montserrat&quot;&gt;Runs only when there is something to do&lt;/font&gt;" vertex="1">
-          <mxGeometry height="20" width="260" x="380" y="880" as="geometry" />
+        <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-75" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontColor=#FFFFFF;" value="&lt;font face=&quot;Montserrat&quot;&gt;Runs only when there is something to do&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="200" x="380" y="884" as="geometry" />
         </mxCell>
         <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-76" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="" vertex="1">
-          <mxGeometry height="20" width="30" x="340" y="910" as="geometry" />
+          <mxGeometry height="20" width="30" x="340" y="929" as="geometry" />
         </mxCell>
-        <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-77" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;" value="&lt;font face=&quot;Montserrat&quot;&gt;Firmware stops, has to be restarted&lt;/font&gt;" vertex="1">
-          <mxGeometry height="20" width="220" x="380" y="910" as="geometry" />
+        <mxCell id="VYLAdaIe2Rgmg7ZbTSP0-77" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontColor=#FFFFFF;" value="&lt;font face=&quot;Montserrat&quot;&gt;Firmware stops, has to be restarted&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="200" x="380" y="924" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
