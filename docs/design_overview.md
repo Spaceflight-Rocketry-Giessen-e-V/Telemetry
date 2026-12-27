@@ -29,7 +29,7 @@ The whole system is designed for an effective range of 18 km. To accomplish this
   - [Groundstation Firmware](#groundstation-firmware)
   - [Data Budget \& Packet Structure](#data-budget--packet-structure)
   - [Libraries](#libraries)
-    - [Radiocrafts RC17xxHP-RC232](#radiocrafts-rx17xxhp-rc232-library)
+    - [Radiocrafts RC17xxHP-RC232](#radiocrafts-rc17xxhp-rc232-library)
     - [Dynamic Packet Codec](#dynamic-packet-codec-library)
 - [Antennas](#antennas)
   - [Groundstation 869 MHz Helical Antenna](#groundstation-869-mhz-helical-antenna)
@@ -230,15 +230,13 @@ An overview of all functions and classes is given in the [Firmware Code Referenc
 
 ## Firmware Overview
 
-> Outdated, can be removed as soon as the other information is filled in. See [#71](/../../issues/71)
-
 The firmware structure may be seen in the image below.
 
 <p align="center"><img src="images/design_overview/Firmware_Block_Diagram.svg" /></p>
 
-In the setup function, pin declarations and starting conditions are established. The radio module is initialized, and the desired configurations are applied after a configuration reset. Additionally, the flight computer initializes the I2C connection to the other subsystems of the flight computer (such as sensorics) and the ground station initializes the UART connection to the ground station computer.
+In the setup function, pin declarations and starting conditions are established. Both the flight computer and the ground station initialize their two radio modules (869 MHz and 169 MHz) and apply the desired configurations after restarting them. If a radio module does not respond or cannot be configured, the firmware stops. Additionally, the flight computer initializes the I2C connection to the other subsystems of the flight computer (such as sensorics), and the ground station initializes the UART connections to the ground station computer.
 
-In the loop function, radio commands (such as ping, toggle flight mode, toggle low power mode) are exchanged and data from the subsystems is collected and also exchanged. The available radio commands are listed in the [operations cheatsheet](operations_cheatsheet.md).
+In the loop function, the flight computer collects the data from the subsystems, executes received radio commands (such as ping, toggle flight mode, toggle low power mode) and sends data packets: every loop (10 Hz) in flight mode and every five seconds in standby. The ground station forwards commands from the computer to the rocket and outputs the received data packets. The available radio commands are listed in the [operations cheatsheet](operations_cheatsheet.md).
 
 ## Firmware File Structure
 
@@ -303,7 +301,7 @@ Telemtry
 
 Due to the local legal requirements in Germany, as detailed [before](#radio-frequencies), the 869 MHz downlink is limited to six minutes per running hour. This is considered in the firmware, which terminates the continous transmission during flight mode after the respective time and also considers the transmission during standby.
 
-For the 169 MHz system, the downlink is limited to 36 seconds per running hour. This i not limited by the firmware, since command are rarely sent and are critical for operations.
+For the 169 MHz system, the uplink is limited to 36 seconds per running hour. This is not limited by the firmware, since commands are rarely sent and are critical for operations.
 
 ### Flight/Telemetry Data Packets
 
@@ -343,7 +341,7 @@ To consider the 10 % duty cycle, the flight computer usually only transmits once
 
 Both included libraries underly the same Open-Source license as the parent project and are published to the [PlatformIO library registry](https://registry.platformio.org/search?q=owner%3Asprog-ev).
 
-### Radiocrafts RX17xxHP-RC232 Library
+### Radiocrafts RC17xxHP-RC232 Library
 
 To ensure high modularity and a clean codebase, we created a [RC17xxHP-RC232 code library](../libraries/Radiocrafts_RC17xxHP_RC232/) together with its documentation. The library includes functions for configuring the module, read sensor data and reset the module.
 
@@ -351,7 +349,7 @@ The included functions can be easily adapted for other uses and other radio modu
 
 ### Dynamic Packet Codec Library
 
-The encoding and decoding of packets according to our [packet structure](packet_structure.md) is handled by the [Dynamic Library Codec Library](../libraries/DynamicPacketCodec/). It dynamically encodes and decodes data components and handles the packet framing and can again easily be adapted and expanded.
+The encoding and decoding of packets according to our [packet structure](packet_structure.md) is handled by the [Dynamic Packet Codec Library](../libraries/DynamicPacketCodec/). It dynamically encodes and decodes data components and handles the packet framing and can again easily be adapted and expanded.
 
 ---
 
