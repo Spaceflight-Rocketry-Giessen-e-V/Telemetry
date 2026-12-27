@@ -25,6 +25,8 @@ The whole system is designed for an effective range of 18 km. To accomplish this
   - [Groundstation Electronics Casings](#groundstation-electronics-casings)
   - [Onboard Electronics Mounting Structure](#onboard-electronics-mounting-structure)
 - [Firmware](#firmware)
+  - [Firmware Overview](#firmware-overview)
+  - [Firmware File Structure](#firmware-file-structure)
   - [Onboard Firmware](#onboard-firmware)
   - [Groundstation Firmware](#groundstation-firmware)
   - [Data Budget \& Packet Structure](#data-budget--packet-structure)
