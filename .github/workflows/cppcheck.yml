@@ -34,7 +34,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: |
-            .github
             libraries
             onboard/firmware
             groundstation/firmware
@@ -46,34 +45,7 @@ jobs:
 
       - name: Run cppcheck
         run: |
-          cppcheck \
-            --enable=warning,style,performance,portability \
-            --inconclusive \
-            --std=c++17 \
-            --platform=avr8 \
-            -D__AVR_AVR128DB64__=1 \
-            -I onboard/firmware/include \
-            -I libraries/DynamicPacketCodec/include \
-            -I libraries/Radiocrafts_RC17xxHP_RC232 \
-            --suppress=missingInclude \
-            --suppress=missingIncludeSystem \
-            --output-format=sarif \
-            --output-file=cppcheck-report.sarif \
-            onboard/firmware/src onboard/firmware/include \
-            groundstation/firmware/src groundstation/firmware/include \
-            libraries
-
-      - name: Upload SARIF to code scanning
-        if: always()
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: cppcheck-report.sarif
-          category: cppcheck-report
-    
-      - name: Run cppcheck
-        run: |
-          check() 
-          {
+          check() {
             local name=$1; shift
             cppcheck \
               --enable=warning,style,performance,portability \
@@ -88,9 +60,8 @@ jobs:
               --suppress=missingIncludeSystem \
               --output-format=sarif \
               --output-file="cppcheck-$name.sarif" \
-              "$name/firmware/src" "$name/firmware/include" "$＠"
+              "$name/firmware/src" "$name/firmware/include" $*
           }
-          
           check onboard libraries
           check groundstation
 
