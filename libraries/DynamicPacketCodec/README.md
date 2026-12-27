@@ -132,7 +132,17 @@ Packet myPacket(
 );
 ```
 
-The chronolocial order, in which the components are encoded, is determined by the component priorities with components with lower priorities being encoded first. When two components have the same priority, the chronolocial order depends on the order during the packet initialisation (see above). The chronolical order is especially important for framing components: a parity bit has to be set after all data bits are already encoded.
+The chronolocial order, in which the components are encoded, is determined by the component priorities with components with lower priorities being encoded first. In the following example, `myVar2` in encoded before `myVar1`.
+```c
+uint8_t prio1 = 1;
+uint8_t prio2 = 0;
+Packet myPacket(
+	new uint8_t_component(&myVar1, 4, 0, 255, prio1),
+	new uint8_t_component(&myVar2, 4, 0, 255, prio2)
+);
+```
+
+When two components have the same priority, the chronolocial order depends on the order during the packet initialisation (see above). The chronolical order is especially important for framing components: a parity bit has to be set after all data bits are already encoded.
 
 #### Default priorities
 
