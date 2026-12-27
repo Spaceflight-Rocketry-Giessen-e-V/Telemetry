@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'Slice 1.step',
-/* time_stamp */ '2026-12-04T11:02:19+01:00',
+/* time_stamp */ '2026-12-27T18:26:22+01:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -1327,17 +1327,18 @@ SOLID_ANGLE_UNIT()
 #1257=PRODUCT_DEFINITION_SHAPE('',$,#1260);
 #1258=SHAPE_REPRESENTATION('',(#710),#1250);
 #1259=PRODUCT_DEFINITION_CONTEXT('part definition',#1264,'design');
-#1260=PRODUCT_DEFINITION('QFH-St\X\FCtzstruktur','QFH-St\X\FCtzstruktu
-r',#1261,#1259);
+#1260=PRODUCT_DEFINITION('2026-12-27-16-08-17-265',
+'QFH-St\X\FCtzstruktur Version 2',#1261,#1259);
 #1261=PRODUCT_DEFINITION_FORMATION('',$,#1266);
-#1262=PRODUCT_RELATED_PRODUCT_CATEGORY('QFH-St\X\FCtzstruktur',
-'QFH-St\X\FCtzstruktur',(#1266));
+#1262=PRODUCT_RELATED_PRODUCT_CATEGORY('QFH-St\X\FCtzstruktur Version 
+2','QFH-St\X\FCtzstruktur Version 2',(#1266));
 #1263=APPLICATION_PROTOCOL_DEFINITION('international standard',
 'automotive_design',2009,#1264);
 #1264=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #1265=PRODUCT_CONTEXT('part definition',#1264,'mechanical');
-#1266=PRODUCT('QFH-St\X\FCtzstruktur','QFH-St\X\FCtzstruktur',$,(#1265));
+#1266=PRODUCT('2026-12-27-16-08-17-265','QFH-St\X\FCtzstruktur Version
+ 2',$,(#1265));
 #1267=PRESENTATION_STYLE_ASSIGNMENT((#1270));
 #1268=PRESENTATION_STYLE_ASSIGNMENT((#1271));
 #1269=PRESENTATION_STYLE_ASSIGNMENT((#1272));
