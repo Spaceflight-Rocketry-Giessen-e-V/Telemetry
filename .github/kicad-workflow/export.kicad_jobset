@@ -1,4 +1,4 @@
-    {
+{
   "jobs": [
     {
       "description": "",
@@ -170,9 +170,9 @@
       "description": "",
       "id": "92836909-9d37-41cd-be31-c28d367edeb3",
       "settings": {
-        "output_filename": "${PROJECTNAME}_3dmodel.step",
         "board_only": false,
         "board_outlines_chaining_epsilon": 0.01,
+        "component_filter": "",
         "cut_vias_in_body": true,
         "description": "",
         "export_board_body": true,
@@ -183,14 +183,17 @@
         "export_soldermask": true,
         "export_tracks": true,
         "export_zones": true,
+        "extra_pad_thickness": true,
         "fill_all_vias": false,
         "format": "step",
         "fuse_shapes": false,
+        "has_user_origin": false,
         "include_dnp": true,
         "include_unspecified": true,
+        "net_filter": "",
         "occt_format": 0,
         "optimize_step": true,
-        "output_filename": "",
+        "output_filename": "${PROJECTNAME}_3dmodel.step",
         "overwrite": false,
         "subst_models": true,
         "use_defined_origin": false,
@@ -201,7 +204,8 @@
         "user_origin.y": 0.0,
         "variant": "",
         "vrml_model_dir": "",
-        "vrml_relative_paths": false
+        "vrml_relative_paths": false,
+        "vrml_units": "m"
       },
       "type": "pcb_export_3d"
     },
@@ -248,9 +252,9 @@
         "preset": "",
         "procedural_textures": false,
         "quality": "basic",
-        "rotation_x": -45,
+        "rotation_x": -45.0,
         "rotation_y": 0.0,
-        "rotation_z": -45,
+        "rotation_z": -45.0,
         "side": "top",
         "use_board_stackup_colors": true,
         "variant": "",
