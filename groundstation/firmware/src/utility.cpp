@@ -87,7 +87,8 @@ void commandExecute(RC17xxHP_RC232 *radioModule, uint8_t command, Packet *comman
 {
     if(command != 0)
     {
-        uint8_t *packetBuffer = commandPacket->encode();
+        uint8_t *packetBuffer = commandPacket->getPacketBuf();
+        commandPacket->encode();
         radioModule->send(packetBuffer, commandPacket->getByteSize());
         free(packetBuffer);
     }
@@ -109,15 +110,18 @@ uint8_t packetReceive(RC17xxHP_RC232 *radioModule, uint8_t *packetBuffer, uint8_
             dataVariables->timeSinceLastPacket = millis() - dataVariables->timestampLastPacket;
             dataVariables->timestampLastPacket = millis();
 
-            if(framePacket->decode(&packetBuffer[*packetBufferIndex - 13]) == 0)
+            framePacket->setPacketBuf(&packetBuffer[*packetBufferIndex - 13]);
+            if(framePacket->decode() == 0)
             {
                 if(dataVariables->packetIdentifier == 0)
                 {
-                    flightDataPacket->decode(&packetBuffer[*packetBufferIndex - 13]);
+                    flightDataPacket->setPacketBuf(&packetBuffer[*packetBufferIndex - 13]);
+                    flightDataPacket->decode();
                 }
                 else if(dataVariables->packetIdentifier == 1)
                 {
-                    telemetryDataPacket->decode(&packetBuffer[*packetBufferIndex - 13]);
+                    telemetryDataPacket->setPacketBuf(&packetBuffer[*packetBufferIndex - 13]);
+                    telemetryDataPacket->decode();
                 }
             }
             

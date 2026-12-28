@@ -36,6 +36,9 @@ uint8_t pinRX_Umbilical = PIN_PC1;
 
 RC17xxHP_RC232 rc1780hp(&Serial0, PIN_PA0, PIN_PA1, 19200, PIN_PA5, PIN_PG7, PIN_PA3, PIN_PA4);
 RC17xxHP_RC232 rc1701hp(&Serial3, PIN_PB4, PIN_PB5, 19200, PIN_PB3, PIN_PG6, PIN_PB1, PIN_PB2);
+
+//
+
 dataStruct dataVars;
 
 // Data Arrays Preparations
@@ -66,9 +69,52 @@ Subsystem *subsystemList[subsystemsCount] = {&subsystemSens, &subsystemPower, &s
 
 // Packet Declarations
 
-Packet commandPacket;
-Packet flightDataPacket;
-Packet telemetryDataPacket;
+Packet commandPacket(
+  new parity_Component(),
+  new char_Component(&dataVars.command)
+);
+
+Packet flightDataPacket(
+  new cobs_Component(0xEE, 4),
+  new parity_Component(),
+  new const_Component(0, 1),
+  new float_Component(&dataVars.acceleration, 10, -17, 17.1),
+  new float_Component(&dataVars.heightPressure, 15, 0, 6553.4),
+  new uint8_t_Component(&dataVars.flightEvents, 5, 0, 31),
+  new float_Component(&dataVars.latitude, 26, -90, 90),
+  new float_Component(&dataVars.longitude, 26, -180, 180),
+  new const_Component(0xEE, 8, 255)
+);
+
+Packet telemetryDataPacket(
+  new parity_Component(),
+  new cobs_Component(0xEE, 4),
+  new const_Component(1, 1),
+  new empty_Component(2),
+  new uint8_t_Component(&dataVars.stateTelemetry, 2, 0, 3),
+  new uint8_t_Component(&dataVars.stateControl, 2, 0, 3),
+  new uint8_t_Component(&dataVars.statePower, 2, 0, 3),
+  new uint8_t_Component(&dataVars.stateSens, 2, 0, 3),
+  new empty_Component(1),
+  new float_Component(&dataVars.heightGNSS, 15, 0, 6553.4),
+  new uint8_t_Component(&dataVars.satCountGNSS, 4, 0, 15),
+  new float_Component(&dataVars.hdopGNSS, 4, 0, 7.5),
+  new uint8_t_Component(&dataVars.temperatureElectronics, 4, 0, 150),
+  new uint8_t_Component(&dataVars.temperatureBattery, 4, 0, 150),
+  new uint8_t_Component(&dataVars.stateCapacitors, 4, 0, 15),
+  new uint8_t_Component(&dataVars.continuityPyros, 2, 0, 3),
+  new uint8_t_Component(&dataVars.pressureDecoupler, 1, 0, 1),
+  new uint8_t_Component(&dataVars.ldrDecoupler, 1, 0, 1),
+  new empty_Component(2),
+  new float_Component(&dataVars.voltageBattery, 6, 5, 8.15),
+  new float_Component(&dataVars.currentBattery, 3, 0, 1.75),
+  new float_Component(&dataVars.currentUmbilical, 3, 0, 1.75),
+  new uint8_t_Component(&dataVars.stateUmbilical, 1, 0, 1),
+  new uint8_t_Component(pinLed.lowPowerMode, 1, 0, 1),
+  new float_Component(&dataVars.voltageBatteryCOTS, 5, 5, 11.2),
+  new empty_Component(11),
+  new const_Component(0xEE, 8, 255)
+);
 
 // Loop Variables Declaration
 
@@ -126,49 +172,6 @@ void setup()
   radioModulesSetup(&rc1780hp, &rc1701hp, &pinLed, pinBuzzer);
 
   ledUpdate(SETUPRADIOMODULS, &pinLed); // B On
-
-  // Packet Components Initializations
-
-  commandPacket.addComponent(new parity_Component());
-  commandPacket.addComponent(new char_Component(&dataVars.command));
-
-  flightDataPacket.addComponent(new cobs_Component(0xEE, 4));
-  flightDataPacket.addComponent(new parity_Component());
-  flightDataPacket.addComponent(new const_Component(0, 1));
-  flightDataPacket.addComponent(new float_Component(&dataVars.acceleration, 10, -17, 17.1));
-  flightDataPacket.addComponent(new float_Component(&dataVars.heightPressure, 15, 0, 6553.4));
-  flightDataPacket.addComponent(new uint8_t_Component(&dataVars.flightEvents, 5, 0, 31));
-  flightDataPacket.addComponent(new float_Component(&dataVars.latitude, 26, -90, 90));
-  flightDataPacket.addComponent(new float_Component(&dataVars.longitude, 26, -180, 180));
-  flightDataPacket.addComponent(new const_Component(0xEE, 8, 255));
-
-  telemetryDataPacket.addComponent(new cobs_Component(0xEE, 4));
-  telemetryDataPacket.addComponent(new parity_Component());
-  telemetryDataPacket.addComponent(new const_Component(1, 1));
-  telemetryDataPacket.addComponent(new empty_Component(2));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.stateTelemetry, 2, 0, 3));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.stateControl, 2, 0, 3));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.statePower, 2, 0, 3));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.stateSens, 2, 0, 3));
-  telemetryDataPacket.addComponent(new empty_Component(1));
-  telemetryDataPacket.addComponent(new float_Component(&dataVars.heightGNSS, 15, 0, 6553.4));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.satCountGNSS, 4, 0, 15));
-  telemetryDataPacket.addComponent(new float_Component(&dataVars.hdopGNSS, 4, 0, 7.5));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.temperatureElectronics, 4, 0, 150));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.temperatureBattery, 4, 0, 150));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.stateCapacitors, 4, 0, 15));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.continuityPyros, 2, 0, 3));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.pressureDecoupler, 1, 0, 1));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.ldrDecoupler, 1, 0, 1));
-  telemetryDataPacket.addComponent(new empty_Component(2));
-  telemetryDataPacket.addComponent(new float_Component(&dataVars.voltageBattery, 6, 5, 8.15));
-  telemetryDataPacket.addComponent(new float_Component(&dataVars.currentBattery, 3, 0, 1.75));
-  telemetryDataPacket.addComponent(new float_Component(&dataVars.currentUmbilical, 3, 0, 1.75));
-  telemetryDataPacket.addComponent(new uint8_t_Component(&dataVars.stateUmbilical, 1, 0, 1));
-  telemetryDataPacket.addComponent(new uint8_t_Component(pinLed.lowPowerMode, 1, 0, 1));
-  telemetryDataPacket.addComponent(new float_Component(&dataVars.voltageBatteryCOTS, 5, 5, 11.2));
-  telemetryDataPacket.addComponent(new empty_Component(11));
-  telemetryDataPacket.addComponent(new const_Component(0xEE, 8, 255));
 
   // Setup Complete
 

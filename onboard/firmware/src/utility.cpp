@@ -68,7 +68,9 @@ void commandReceive(RC17xxHP_RC232 *radioModule, Packet *commandPacket)
     {
         receivedByte = radioModule->read();
     }
-    commandPacket->decode(&receivedByte);
+    commandPacket->setPacketBuf(&receivedByte);
+    commandPacket->decode();
+    free(&receivedByte);
 }
 
 void commandExecute(uint8_t command, RC17xxHP_RC232 *radioModule, dataStruct *dataVariables, ledStruct *pinLed, uint8_t *flightMode, Subsystem **subsystemsList, uint8_t subsystemsCount, Subsystem *subsystemSens, Subsystem *subsystemControl, Packet *flightDataPacket, Packet *telemetryDataPacket, uint8_t pinArm, uint8_t pinSleep)
@@ -214,13 +216,15 @@ void packetSend(RC17xxHP_RC232 *radioModule, uint8_t packetType, Packet *flightD
     }
     else if (packetType == 1)
     {
-        uint8_t *packetBuffer = flightDataPacket->encode();
+        uint8_t *packetBuffer = flightDataPacket->getPacketBuf();
+        flightDataPacket->encode();
         radioModule->send(packetBuffer, flightDataPacket->getByteSize());
         free(packetBuffer);
     }
     else if (packetType == 2)
     {
-        uint8_t *packetBuffer = telemetryDataPacket->encode();
+        uint8_t *packetBuffer = telemetryDataPacket->getPacketBuf();
+        telemetryDataPacket->encode();
         radioModule->send(packetBuffer, telemetryDataPacket->getByteSize());
         free(packetBuffer);
     }
