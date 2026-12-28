@@ -169,8 +169,8 @@
     {
       "description": "",
       "id": "92836909-9d37-41cd-be31-c28d367edeb3",
-      "output_filename": "${PROJECTNAME}_3dmodel.step",
       "settings": {
+        "output_filename": "${PROJECTNAME}_3dmodel.step",
         "board_only": false,
         "board_outlines_chaining_epsilon": 0.01,
         "cut_vias_in_body": true,
