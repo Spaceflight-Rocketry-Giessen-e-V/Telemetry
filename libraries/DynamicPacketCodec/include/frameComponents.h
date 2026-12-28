@@ -35,5 +35,4 @@ public:
 	uint8_t decode() override;
 protected:
 	uint8_t markerByte;
-	uint8_t size;
 };
