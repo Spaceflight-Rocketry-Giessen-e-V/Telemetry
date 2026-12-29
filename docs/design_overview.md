@@ -276,35 +276,29 @@ The [source code documentation](https://spaceflight-rocketry-giessen-e-v.github.
 
 ### I2C Subsystems
 
-Setup tree for the I2C systems 
-```text
-Telemetry
-├── Power
-├── Flight Control
-└── Sensorics
-```
+In the current ASCENT III flight computer configuration, three subsystems are connected to the telemetry system: Power, Flight Control, and Sensorics.
 
-#### Class: `Subsystem`
+Further documentation is given in the [API reference](https://spaceflight-rocketry-giessen-e-v.github.io/Telemetry/onboard/group__onboardi2c/).
 
-- `Subsystem::Subsystem()`
-- `Subsystem::write()`
-- `Subsystem::connectionCheck()`
-- `Subsystem::dataGet()`
-- `Subsystem::ledUpdate()`
-- `Subsystem::statusGet()`
-- `Subsystem::bytesToFloat()`
+#### Individual Subsystem Interfacing
 
-#### Functions
+Interfacing individual subsystems is handled by the `Subsystem` class in the `i2c_connectivity` files:
+- Checking the connection via the `connectionCheck()´ function
+- Sending a byte via the `write()` function
+- Get the status of the system via the `statusGet()` function
+- Get the subsystem data via the `dataGet()` function
+- Update the associated LED via the `ledUpdate()` function
 
-- `subsystemsConnCheck()`
-- `subsystemsDataGet()`
-- `subsystemsLedUpdate()`
+The data exchange for each subsystem is configured via one array each containing pointers to the `uint8_t` and `float` variables.
 
-The implementation of the functions can be read [here](https://spaceflight-rocketry-giessen-e-v.github.io/Telemetry/onboard/group__onboardi2c/).
+#### Subsystem Network Interfacing
+
+Additional functions are given in the `i2c_connectivity` files to interface all subsystems at once.
+`subsystemsConnCheck()`, `subsystemsDataGet()`, and `subsystemsLedUpdate()` access all subsystems sequentially.
 
 ### Downlink Time Surveillance
 
-Due to the local legal requirements in Germany, as detailed [before](#radio-frequencies), the 869 MHz downlink is limited to six minutes per running hour. This is considered in the firmware, which terminates the continuous transmission during flight mode after the respective time and also considers the transmission during standby.
+Due to the local legal requirements in Germany, as detailed [before](#radio-frequencies), the 869 MHz downlink is limited to six minutes per running hour. This is considered in the `packetSendCheck()` function, which terminates the continuous transmission during flight mode after the respective time and also considers the transmission during standby.
 
 For the 169 MHz system, the uplink is limited to 36 seconds per running hour. This is not limited by the firmware, since commands are rarely sent and are critical for operations.
 
@@ -321,6 +315,13 @@ During standby, every 2nd packet is a telemetry data packet. During the continuo
 A dynamic timing system is implemented in `loopVariablesUpdate()` to ensure a maximum loop frequency and thus transmission rate of 10 Hz. If the loop finishes in less than 100 ms, as is to be expected, the firmware waits for the remaining time. One caveat is that if the loop takes too long, the firmware does not report or compensate for the delay, so 10 Hz may not be achieved.
 
 ## Groundstation Firmware
+
+### Packet Detection and Processing
+
+This is handled by the `packetReceive()` function.
+
+Incoming radio bits progressively fill a 32 byte buffer until at least 13 bytes (packet length of 12 + rssi byte) have been received AND the unique end byte `0xEE` is detected.
+Then, the packet frame is decoded first to reverse the COBS encoding, check for parity, and decode the `packetIdentifier` bit, indicating whether a `FlightDataPacket` or a `TelemetryDataPacket` has been received.
 
 ### Daughterboard Modularity
 
