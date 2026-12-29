@@ -30,15 +30,21 @@ jobs:
   deploy:
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@v7
-
-      - name: Configure Git Credentials
-        run: |
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+        with:
+          sparse-checkout: |
+            .github/mkdocs
+            libraries
+            onboard/firmware
+            groundstation/firmware
 
       - uses: actions/setup-python@v7
         with:
@@ -56,17 +62,16 @@ jobs:
             mkdocs-material==9.7.7 \
             mkdoxy==1.2.8
 
-      - name: Verify documentation
+      - name: Build documentation
         run: |
           mkdocs build \
             --config-file .github/mkdocs/mkdocs.yml \
             --clean \
             --strict
 
-      - name: Deploy documentation
-        run: |
-          mkdocs gh-deploy \
-            --config-file .github/mkdocs/mkdocs.yml \
-            --strict \
-            --force \
-            --remote-branch gh-pages
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .github/mkdocs/site
+
+      - uses: actions/deploy-pages@v5
+        id: deployment
