@@ -5,13 +5,16 @@ on:
   push:
     branches:
       - main
+    # Only board files start an export, because every export commits large files.
+    # Changes to this workflow or to .github/kicad-workflow/export.kicad_jobset do not.
+    # After changing one of them, test it by hand:
+    #   Actions > KiCad Export > Run workflow
+    # Note: a manual run also commits the new exports to the repository.
     paths:
       - 'onboard/pcb/**/*.kicad_*'
-      - 'groundstation/pcb/Motherboard/**/*.kicad_*'
-      - 'groundstation/pcb/Daughterboard/**/*.kicad_*'
-      - '.github/kicad-workflow/export.kicad_jobset'
-      - '.github/kicad-workflow/pdf_bom_export.kicad_jobset'
-      - '.github/workflows/kicad_export.yml'
+      - 'onboard/pcb/3D Models/**'
+      - 'groundstation/pcb/**/*.kicad_*'
+      - 'groundstation/pcb/*/3D Models/**'
 
 permissions: {}
 
@@ -30,6 +33,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/kicad-workflow
+            onboard/pcb
+            groundstation/pcb
 
       - name: Set up InteractiveHtmlBom
         run: |
