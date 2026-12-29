@@ -5,11 +5,9 @@ on:
   push:
     branches:
       - main
-    # Only board files start an export, because every export commits large files.
+    # Only board files start an export
     # Changes to this workflow or to .github/kicad-workflow/export.kicad_jobset do not.
     # After changing one of them, test it by hand:
-    #   Actions > KiCad Export > Run workflow
-    # Note: a manual run also commits the new exports to the repository.
     paths:
       - 'onboard/pcb/**/*.kicad_*'
       - 'onboard/pcb/3D Models/**'
