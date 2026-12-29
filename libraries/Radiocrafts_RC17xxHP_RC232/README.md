@@ -1,4 +1,4 @@
-# Radiocrafts RC17xx-HP-RC232 Library
+# Radiocrafts RC17xxHP-RC232 Library
 
 A library for configuring and using Radiocrafts RC17xxHP-RC232 radio modules.
 

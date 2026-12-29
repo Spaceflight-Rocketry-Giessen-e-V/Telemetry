@@ -5,14 +5,14 @@ on:
   push:
     branches:
       - main
-    # Only board files start an export
+    # Only board files start an export.
     # Changes to this workflow or to .github/kicad-workflow/export.kicad_jobset do not.
-    # After changing one of them, test it by hand:
+    # After changing one of them, test it by hand.
     paths:
       - 'onboard/pcb/**/*.kicad_*'
-      - 'onboard/pcb/3D Models/**'
+      - 'onboard/pcb/**/3D Models/**'
       - 'groundstation/pcb/**/*.kicad_*'
-      - 'groundstation/pcb/*/3D Models/**'
+      - 'groundstation/pcb/**/3D Models/**'
 
 permissions: {}
 
